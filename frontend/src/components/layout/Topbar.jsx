@@ -3,8 +3,9 @@ import { Menu, Search, Plus, ShieldCheck } from 'lucide-react';
 
 const TAB_TITLES = {
   dashboard: 'Panel de Control',
-  padron: 'Clientes y Cargo',
+  padron: 'Directorio de Clientes',
   'simulador-soa': 'Gestión de Pasajes',
+  cargo: 'Encomiendas y Carga',
   'reclamos-sla': 'Mesa de Reclamos',
   'circuit-breaker': 'Estado de Servicios',
   auditoria: 'Registro de Auditoría'

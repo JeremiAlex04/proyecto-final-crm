@@ -40,10 +40,23 @@
       "elegible_reprogramacion": true
     }
   },
-  "cacheGuias": {},
+  "cacheGuias": {
+    "GUIA-2026-8801": {
+      "nro_guia": "GUIA-2026-8801",
+      "remitente_dni": "44892103",
+      "remitente_nombre": "Carlos Alberto Mendoza Ramos",
+      "consignatario_nombre": "Distribuidora Andina S.A.C.",
+      "origen": "Lima Cargo (Av. Nicolás Arriola)",
+      "destino": "Arequipa Terminal Cargo",
+      "descripcion_carga": "Equipos electrónicos y repuestos automotrices",
+      "peso_kg": 35.5,
+      "estado_envio": "EN_TRANSITO",
+      "fecha_emision": "2026-11-23T10:30:00-05:00"
+    }
+  },
   "metricas": {
-    "total_consultas": 6,
-    "atendidas_via_soap": 6,
+    "total_consultas": 32,
+    "atendidas_via_soap": 32,
     "atendidas_via_cache_resiliencia": 0,
     "reprogramaciones_aprobadas": 0,
     "reprogramaciones_bloqueadas_rn02": 0

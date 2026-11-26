@@ -9,9 +9,10 @@ export function useCrmData({ token, user, showToast }) {
     legacySoap: 'ONLINE'
   });
 
-  // Padrón 360° + Cargo
+  // Padrón 360° + Cargo independiente
   const [cliente, setCliente] = useState(null);
   const [loadingCliente, setLoadingCliente] = useState(false);
+  const [selectedGuia, setSelectedGuia] = useState('GUIA-2026-8801');
   const [guiaInfo, setGuiaInfo] = useState(null);
   const [loadingGuia, setLoadingGuia] = useState(false);
 
@@ -51,7 +52,6 @@ export function useCrmData({ token, user, showToast }) {
 
   const fetchCliente = useCallback(async (dni) => {
     setLoadingCliente(true);
-    setGuiaInfo(null);
     try {
       const { ok, data } = await api.getCliente(dni);
       if (ok) {
@@ -84,13 +84,16 @@ export function useCrmData({ token, user, showToast }) {
     }
   }, [showToast]);
 
-  const fetchGuiaCargo = useCallback(async (nroGuia) => {
+  const fetchGuiaCargo = useCallback(async (nroGuia, silent = false) => {
+    setSelectedGuia(nroGuia);
     setLoadingGuia(true);
     try {
       const { ok, data } = await api.getGuiaCargo(nroGuia);
       if (ok) {
         setGuiaInfo(data);
-        showToast('success', 'Encomienda consultada', `Guía ${nroGuia} · Estado: ${data.estado_envio}.`);
+        if (!silent) {
+          showToast('success', 'Encomienda consultada', `Guía ${nroGuia} · Estado: ${data.estado_envio}.`);
+        }
       } else {
         showToast('error', 'Guía no encontrada', data.mensaje || 'No se encontró la guía solicitada.');
       }
@@ -258,12 +261,13 @@ export function useCrmData({ token, user, showToast }) {
     refreshHealth();
     fetchCliente('44892103');
     fetchBoleto('BOL-2026-001');
+    fetchGuiaCargo('GUIA-2026-8801', true);
     fetchCasos();
     fetchCsat();
     fetchCircuitBreaker();
     const interval = setInterval(refreshHealth, 20000);
     return () => clearInterval(interval);
-  }, [refreshHealth, fetchCliente, fetchBoleto, fetchCasos, fetchCsat, fetchCircuitBreaker]);
+  }, [refreshHealth, fetchCliente, fetchBoleto, fetchGuiaCargo, fetchCasos, fetchCsat, fetchCircuitBreaker]);
 
   // Sincronizar auditoría solo si el usuario tiene rol Supervisor (evita 403 innecesario en consola)
   useEffect(() => {
@@ -297,6 +301,7 @@ export function useCrmData({ token, user, showToast }) {
     cliente,
     loadingCliente,
     fetchCliente,
+    selectedGuia,
     guiaInfo,
     loadingGuia,
     fetchGuiaCargo,

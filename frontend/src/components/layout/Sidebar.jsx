@@ -1,12 +1,13 @@
 import React from 'react';
 import {
-  LayoutDashboard, Users, Ticket, Inbox, Server, ClipboardList, X
+  LayoutDashboard, Users, Ticket, Package, Inbox, Server, ClipboardList, X
 } from 'lucide-react';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Inicio', icon: LayoutDashboard },
-  { id: 'padron', label: 'Clientes y Cargo', icon: Users },
+  { id: 'padron', label: 'Clientes', icon: Users },
   { id: 'simulador-soa', label: 'Pasajes', icon: Ticket },
+  { id: 'cargo', label: 'Cargo', icon: Package },
   { id: 'reclamos-sla', label: 'Reclamos', icon: Inbox },
   { id: 'circuit-breaker', label: 'Servicios', icon: Server },
   { id: 'auditoria', label: 'Auditoría', icon: ClipboardList }
@@ -87,12 +88,12 @@ export default function Sidebar({
         <div className="px-4 pb-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-blue-300/55">
           Operaciones
         </div>
-        {NAV_ITEMS.slice(0, 4).map(renderItem)}
+        {NAV_ITEMS.slice(0, 5).map(renderItem)}
 
         <div className="px-4 pt-7 pb-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-blue-300/55">
           Administración
         </div>
-        {NAV_ITEMS.slice(4).map(renderItem)}
+        {NAV_ITEMS.slice(5).map(renderItem)}
       </div>
 
       {/* System Status Footer */}

@@ -10,6 +10,7 @@ import ToastContainer from './components/layout/ToastContainer';
 import DashboardView from './components/views/DashboardView';
 import Padron360View from './components/views/Padron360View';
 import ReprogramacionSoaView from './components/views/ReprogramacionSoaView';
+import CargoView from './components/views/CargoView';
 import ReclamosSlaView from './components/views/ReclamosSlaView';
 import CircuitBreakerView from './components/views/CircuitBreakerView';
 import AuditoriaView from './components/views/AuditoriaView';
@@ -36,6 +37,11 @@ export default function App() {
     setActiveTab('simulador-soa');
   }, [crm]);
 
+  const handleSelectGuiaFromPadron = useCallback((nroGuia) => {
+    crm.fetchGuiaCargo(nroGuia);
+    setActiveTab('cargo');
+  }, [crm]);
+
   const handleOpenCasoFromDashboard = useCallback((caso) => {
     crm.setSelectedCaso(caso);
     crm.setDeleteBlockedAlert(null);
@@ -50,7 +56,7 @@ export default function App() {
       setActiveTab('simulador-soa');
     } else if (q.startsWith('GUIA-')) {
       crm.fetchGuiaCargo(q);
-      setActiveTab('padron');
+      setActiveTab('cargo');
     } else if (q.startsWith('CASO-')) {
       const found = crm.casos.find(c => c.id_caso.toUpperCase() === q);
       if (found) crm.setSelectedCaso(found);
@@ -101,12 +107,10 @@ export default function App() {
             <Padron360View
               cliente={crm.cliente}
               loadingCliente={crm.loadingCliente}
-              guiaInfo={crm.guiaInfo}
-              loadingGuia={crm.loadingGuia}
               onSearchCliente={crm.fetchCliente}
               onSelectBoleto={handleSelectBoletoFromPadron}
-              onConsultarGuia={crm.fetchGuiaCargo}
-              onOpenXml={handleOpenXml}
+              onSelectGuia={handleSelectGuiaFromPadron}
+              onOpenCaso={handleOpenCasoFromDashboard}
               onOpenNewReclamo={() => setShowNewReclamo(true)}
             />
           )}
@@ -120,6 +124,16 @@ export default function App() {
               reprogResult={crm.reprogResult}
               onSelectBoleto={crm.fetchBoleto}
               onReprogramar={crm.ejecutarReprogramacion}
+              onOpenXml={handleOpenXml}
+            />
+          )}
+
+          {activeTab === 'cargo' && (
+            <CargoView
+              selectedGuia={crm.selectedGuia}
+              guiaInfo={crm.guiaInfo}
+              loadingGuia={crm.loadingGuia}
+              onSelectGuia={crm.fetchGuiaCargo}
               onOpenXml={handleOpenXml}
             />
           )}

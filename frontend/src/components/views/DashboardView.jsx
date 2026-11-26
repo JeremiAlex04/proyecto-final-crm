@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ShieldCheck, Inbox, Star, Server, ArrowUpRight, Ticket, Users } from 'lucide-react';
+import { ShieldCheck, Inbox, Star, Server, ArrowUpRight, Ticket, Users, Package } from 'lucide-react';
 import { Badge } from '../common/Primitives';
 
 const SEMAFORO_VARIANT = {
@@ -168,20 +168,27 @@ export default React.memo(function DashboardView({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-3 gap-3">
             <button
               onClick={() => onNavigate('padron')}
-              className="crm-panel p-5 hover:border-cds-blue hover:bg-cds-sky/30 transition text-left space-y-2.5"
+              className="crm-panel p-4 hover:border-cds-blue hover:bg-cds-sky/30 transition text-left space-y-2"
             >
               <Users className="w-5 h-5 text-cds-blue" />
               <div className="font-display font-semibold text-sm text-cds-dark">Clientes</div>
             </button>
             <button
               onClick={() => onNavigate('simulador-soa')}
-              className="crm-panel p-5 hover:border-cds-blue hover:bg-cds-sky/30 transition text-left space-y-2.5"
+              className="crm-panel p-4 hover:border-cds-blue hover:bg-cds-sky/30 transition text-left space-y-2"
             >
               <Ticket className="w-5 h-5 text-cds-navy" />
               <div className="font-display font-semibold text-sm text-cds-dark">Pasajes</div>
+            </button>
+            <button
+              onClick={() => onNavigate('cargo')}
+              className="crm-panel p-4 hover:border-cds-blue hover:bg-cds-sky/30 transition text-left space-y-2"
+            >
+              <Package className="w-5 h-5 text-amber-600" />
+              <div className="font-display font-semibold text-sm text-cds-dark">Cargo</div>
             </button>
           </div>
         </div>

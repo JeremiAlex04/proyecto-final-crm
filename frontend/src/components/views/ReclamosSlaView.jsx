@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { FilePlus2, Trash2, ShieldAlert, Star, Search, Inbox, Loader2 } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { FilePlus2, Trash2, ShieldAlert, Star, Search, Inbox, Loader2, Lock } from 'lucide-react';
 import { Badge, EmptyState, Skeleton } from '../common/Primitives';
 
 const SEMAFORO_VARIANT = {
@@ -37,15 +37,8 @@ export default React.memo(function ReclamosSlaView({
 }) {
   const [filterSemaforo, setFilterSemaforo] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
-  const [diasActuales, setDiasActuales] = useState(selectedCaso?.dias_habiles_transcurridos ?? 5);
   const [csatScore, setCsatScore] = useState(5);
   const [csatComment, setCsatComment] = useState('');
-
-  useEffect(() => {
-    if (selectedCaso) {
-      setDiasActuales(selectedCaso.dias_habiles_transcurridos ?? 1);
-    }
-  }, [selectedCaso?.id_caso, selectedCaso?.dias_habiles_transcurridos]);
 
   const casosFiltrados = useMemo(() => {
     return (casos || []).filter(c => {
@@ -66,7 +59,11 @@ export default React.memo(function ReclamosSlaView({
     setCsatComment('');
   };
 
-  const pct = Math.min(100, (diasActuales / 15) * 100);
+  const plazoTotal = selectedCaso?.plazo_dias_habiles || 15;
+  const diasTranscurridos = selectedCaso?.dias_habiles_transcurridos ?? 0;
+  const diasRestantes = Math.max(0, Number((plazoTotal - diasTranscurridos).toFixed(1)));
+  const pct = Math.min(100, (diasTranscurridos / plazoTotal) * 100);
+  const barColor = pct >= 90 ? 'bg-red-500' : pct >= 70 ? 'bg-amber-400' : 'bg-emerald-500';
 
   return (
     <div className="space-y-6">
@@ -181,34 +178,50 @@ export default React.memo(function ReclamosSlaView({
               </div>
             </div>
 
-            {/* Plazo Legal */}
+            {/* Plazo Legal (Solo lectura — Calculado automáticamente por Ley N° 29571) */}
             <div className="p-5 rounded-xl border border-cds-border space-y-3">
-              <div className="flex items-center justify-between text-sm">
-                <span className="crm-label">Plazo legal INDECOPI</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span className="crm-label flex items-center space-x-1.5">
+                  <Lock className="w-3.5 h-3.5 text-slate-400" />
+                  <span>Plazo legal INDECOPI</span>
+                </span>
                 <span className={`font-mono font-bold tabular-nums ${pct >= 90 ? 'text-red-600' : pct >= 70 ? 'text-amber-600' : 'text-emerald-600'}`}>
-                  {diasActuales} / 15 días ({pct.toFixed(0)}%)
+                  {diasTranscurridos} / {plazoTotal} días hábiles ({pct.toFixed(1)}%)
                 </span>
               </div>
-              <input
-                type="range"
-                min="1"
-                max="15"
-                step="0.5"
-                value={diasActuales}
-                onChange={(e) => {
-                  const val = parseFloat(e.target.value);
-                  setDiasActuales(val);
-                  onSimularSla(selectedCaso.id_caso, val);
-                }}
-                className="w-full h-2 accent-cds-blue cursor-pointer"
-              />
-              {slaSimulado?.id_caso === selectedCaso.id_caso && slaSimulado?.alerta_disparada && (
-                <div className={`p-3.5 rounded-lg text-sm ${
-                  slaSimulado.semaforo_resultante === 'ROJO'
-                    ? 'bg-red-50 text-red-800 border border-red-200'
-                    : 'bg-amber-50 text-amber-800 border border-amber-200'
-                }`}>
-                  {slaSimulado.alerta_disparada.mensaje}
+
+              <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between text-xs text-slate-500">
+                <span>
+                  Registro:{' '}
+                  <strong className="font-mono text-slate-700 tabular-nums">
+                    {selectedCaso.fecha_registro
+                      ? new Date(selectedCaso.fecha_registro).toLocaleDateString('es-PE')
+                      : 'Hoy'}
+                  </strong>
+                </span>
+                <span>
+                  Restan:{' '}
+                  <strong className="font-mono text-cds-dark tabular-nums">
+                    {diasRestantes} días hábiles
+                  </strong>
+                </span>
+              </div>
+
+              {pct >= 90 && (
+                <div className="p-3.5 rounded-lg text-sm bg-red-50 text-red-800 border border-red-200">
+                  <strong>Alerta crítica:</strong> Expediente próximo a vencer el plazo legal de 15 días hábiles (Ley N° 29571). Escalamiento prioritario a Gerencia.
+                </div>
+              )}
+              {pct >= 70 && pct < 90 && (
+                <div className="p-3.5 rounded-lg text-sm bg-amber-50 text-amber-800 border border-amber-200">
+                  <strong>Alerta preventiva:</strong> Se ha consumido más del 70% del plazo legal. Priorizar resolución del área asignada.
                 </div>
               )}
             </div>

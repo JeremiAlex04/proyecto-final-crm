@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, ShieldCheck, Ticket, Package, FilePlus2, Code2, Loader2 } from 'lucide-react';
+import { Search, ShieldCheck, Ticket, Package, FilePlus2, Inbox, Loader2, ArrowRight } from 'lucide-react';
 import { Badge, Skeleton } from '../common/Primitives';
 
 const CLIENTES_RECIENTES = [
@@ -11,15 +11,19 @@ const CLIENTES_RECIENTES = [
   { dni: '73910488', nombre: 'Valeria Castillo' }
 ];
 
+const SEMAFORO_VARIANT = {
+  VERDE: 'success',
+  AMBAR: 'warning',
+  ROJO: 'danger'
+};
+
 export default function Padron360View({
   cliente,
   loadingCliente,
-  guiaInfo,
-  loadingGuia,
   onSearchCliente,
   onSelectBoleto,
-  onConsultarGuia,
-  onOpenXml,
+  onSelectGuia,
+  onOpenCaso,
   onOpenNewReclamo
 }) {
   const [dniInput, setDniInput] = useState('44892103');
@@ -154,85 +158,81 @@ export default function Padron360View({
             </button>
           </div>
 
-          {/* Pasajes y Encomiendas */}
+          {/* Ficha Relacional 360°: Pasajes, Cargo y Reclamos */}
           <div className="lg:col-span-2 crm-panel p-6 space-y-6">
-            <div>
-              <h4 className="crm-label flex items-center mb-3.5">
-                <Ticket className="w-4 h-4 mr-2 text-cds-blue" />
-                Pasajes vigentes
-              </h4>
-              <div className="divide-y divide-slate-100 border border-cds-border rounded-xl overflow-hidden">
-                {cliente.boletos_asociados.map(b => (
-                  <div key={b} className="px-5 py-4 bg-white hover:bg-cds-surface flex items-center justify-between transition">
-                    <span className="font-mono font-semibold text-sm text-cds-dark tabular-nums">{b}</span>
-                    <button
-                      onClick={() => onSelectBoleto(b)}
-                      className="px-4 py-2 bg-cds-sky hover:bg-cds-blue hover:text-white text-cds-blue text-sm font-semibold rounded-lg transition"
-                    >
-                      Gestionar
-                    </button>
-                  </div>
-                ))}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* Pasajes */}
+              <div>
+                <h4 className="crm-label flex items-center mb-3">
+                  <Ticket className="w-4 h-4 mr-2 text-cds-blue" />
+                  Pasajes asociados
+                </h4>
+                <div className="divide-y divide-slate-100 border border-cds-border rounded-xl overflow-hidden">
+                  {cliente.boletos_asociados.map(b => (
+                    <div key={b} className="px-4 py-3.5 bg-white hover:bg-cds-surface flex items-center justify-between transition">
+                      <span className="font-mono font-semibold text-sm text-cds-dark tabular-nums">{b}</span>
+                      <button
+                        onClick={() => onSelectBoleto(b)}
+                        className="px-3 py-1.5 bg-cds-sky hover:bg-cds-blue hover:text-white text-cds-blue text-xs font-semibold rounded-lg inline-flex items-center space-x-1 transition"
+                      >
+                        <span>Ver pasaje</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Guías Cargo */}
+              <div>
+                <h4 className="crm-label flex items-center mb-3">
+                  <Package className="w-4 h-4 mr-2 text-amber-600" />
+                  Encomiendas asociadas
+                </h4>
+                <div className="divide-y divide-slate-100 border border-cds-border rounded-xl overflow-hidden">
+                  {cliente.guias_asociadas.map(g => (
+                    <div key={g} className="px-4 py-3.5 bg-white hover:bg-cds-surface flex items-center justify-between transition">
+                      <span className="font-mono font-semibold text-sm text-cds-dark tabular-nums">{g}</span>
+                      <button
+                        onClick={() => onSelectGuia(g)}
+                        className="px-3 py-1.5 bg-cds-yellow-soft hover:bg-cds-yellow text-cds-dark text-xs font-semibold rounded-lg inline-flex items-center space-x-1 transition"
+                      >
+                        <span>Rastrear</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 
+            {/* Historial de Reclamos del Cliente */}
             <div>
-              <h4 className="crm-label flex items-center mb-3.5">
-                <Package className="w-4 h-4 mr-2 text-amber-600" />
-                Encomiendas Cargo
+              <h4 className="crm-label flex items-center mb-3">
+                <Inbox className="w-4 h-4 mr-2 text-cds-navy" />
+                Historial de reclamos ({cliente.historial_casos?.length || 0})
               </h4>
-              <div className="divide-y divide-slate-100 border border-cds-border rounded-xl overflow-hidden">
-                {cliente.guias_asociadas.map(g => (
-                  <div key={g} className="px-5 py-4 bg-white hover:bg-cds-surface flex items-center justify-between gap-3 transition">
-                    <span className="font-mono font-semibold text-sm text-cds-dark tabular-nums">{g}</span>
-                    <div className="flex items-center space-x-2.5">
-                      <button
-                        onClick={() => onConsultarGuia(g)}
-                        disabled={loadingGuia}
-                        className="px-4 py-2 bg-cds-yellow hover:bg-cds-yellow-dark text-cds-dark text-sm font-semibold rounded-lg disabled:opacity-60 transition"
-                      >
-                        {loadingGuia ? 'Consultando...' : 'Ver estado'}
-                      </button>
-                      <button
-                        onClick={() =>
-                          onOpenXml(
-                            `<?xml version="1.0" encoding="UTF-8"?>\n<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://cruzdelsur.com.pe/soa/legacy">\n  <soap:Body>\n    <tns:ConsultarGuiaCargoRequest>\n      <tns:nro_guia>${g}</tns:nro_guia>\n    </tns:ConsultarGuiaCargoRequest>\n  </soap:Body>\n</soap:Envelope>`
-                          )
-                        }
-                        title="Inspeccionar mensaje XML"
-                        className="p-2 text-slate-400 hover:text-cds-blue rounded-lg hover:bg-cds-sky transition"
-                      >
-                        <Code2 className="w-5 h-5" />
-                      </button>
+              {!cliente.historial_casos || cliente.historial_casos.length === 0 ? (
+                <div className="p-5 rounded-xl bg-cds-surface border border-cds-border text-sm text-slate-500 text-center">
+                  El cliente no registra reclamos activos.
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100 border border-cds-border rounded-xl overflow-hidden">
+                  {cliente.historial_casos.map(caso => (
+                    <div
+                      key={caso.id_caso}
+                      onClick={() => onOpenCaso && onOpenCaso(caso)}
+                      className="px-5 py-3.5 bg-white hover:bg-cds-sky/40 cursor-pointer flex items-center justify-between gap-3 transition"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-mono font-semibold text-sm text-cds-dark tabular-nums">{caso.id_caso}</div>
+                        <div className="text-xs text-slate-500 truncate mt-0.5">{caso.servicio_relacionado || caso.tipo_caso}</div>
+                      </div>
+                      <Badge variant={SEMAFORO_VARIANT[caso.semaforo] || 'neutral'} dot className="font-mono tabular-nums">
+                        {caso.dias_habiles_transcurridos ?? 0}/15d
+                      </Badge>
                     </div>
-                  </div>
-                ))}
-              </div>
-
-              {guiaInfo && (
-                <div className="mt-4 p-5 rounded-xl bg-cds-surface border border-cds-border text-sm space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono font-semibold text-cds-dark tabular-nums">{guiaInfo.nro_guia}</span>
-                    <Badge variant="blue" dot>{guiaInfo.estado_envio}</Badge>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-slate-600">
-                    <div>
-                      <span className="crm-label block mb-0.5">Ruta</span>
-                      <strong className="text-slate-800">{guiaInfo.origen} → {guiaInfo.destino}</strong>
-                    </div>
-                    <div>
-                      <span className="crm-label block mb-0.5">Destinatario</span>
-                      <strong className="text-slate-800">{guiaInfo.consignatario_nombre}</strong>
-                    </div>
-                    <div>
-                      <span className="crm-label block mb-0.5">Contenido</span>
-                      <strong className="text-slate-800">{guiaInfo.descripcion_carga}</strong>
-                    </div>
-                    <div>
-                      <span className="crm-label block mb-0.5">Peso</span>
-                      <strong className="font-mono text-slate-800 tabular-nums">{guiaInfo.peso_kg} kg</strong>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               )}
             </div>
