@@ -19,10 +19,10 @@
       "nombre_pasajero": "Carlos Alberto Mendoza Ramos",
       "origen": "Lima (Terminal Javier Prado)",
       "destino": "Cusco (Terminal Terrestre)",
-      "fecha_hora_salida": "2026-11-28T21:12:28.390Z",
-      "asiento": "08A",
+      "fecha_hora_salida": "2026-11-29T21:50:21.527Z",
+      "asiento": "18A",
       "servicio": "Cruzero Plus",
-      "estado_boleto": "CONFIRMADO",
+      "estado_boleto": "REPROGRAMADO",
       "horas_para_salida": 48,
       "elegible_reprogramacion": true
     },
@@ -55,10 +55,10 @@
     }
   },
   "metricas": {
-    "total_consultas": 32,
-    "atendidas_via_soap": 32,
-    "atendidas_via_cache_resiliencia": 0,
-    "reprogramaciones_aprobadas": 0,
-    "reprogramaciones_bloqueadas_rn02": 0
+    "total_consultas": 51,
+    "atendidas_via_soap": 50,
+    "atendidas_via_cache_resiliencia": 1,
+    "reprogramaciones_aprobadas": 1,
+    "reprogramaciones_bloqueadas_rn02": 1
   }
 }

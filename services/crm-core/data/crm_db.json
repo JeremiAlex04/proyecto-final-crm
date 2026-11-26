@@ -139,6 +139,125 @@
   ],
   "bitacoraAuditoria": [
     {
+      "id": 54,
+      "timestamp": "2026-11-26T21:51:00.435Z",
+      "usuario": "agente",
+      "accion": "CONSULTA_360",
+      "detalle": "Consulta de Ficha Única 360° para DNI 44892103."
+    },
+    {
+      "id": 53,
+      "timestamp": "2026-11-26T21:51:00.415Z",
+      "usuario": "agente",
+      "accion": "LOGIN_EXITOSO",
+      "detalle": "Inicio de sesión exitoso con rol Agente."
+    },
+    {
+      "id": 52,
+      "timestamp": "2026-11-26T21:51:00.397Z",
+      "usuario": "agente",
+      "accion": "CONSULTA_360",
+      "detalle": "Consulta de Ficha Única 360° para DNI 44892103."
+    },
+    {
+      "id": 51,
+      "timestamp": "2026-11-26T21:50:21.559Z",
+      "usuario": "supervisor",
+      "accion": "LOGIN_EXITOSO",
+      "detalle": "Inicio de sesión exitoso con rol Supervisor."
+    },
+    {
+      "id": 50,
+      "timestamp": "2026-11-26T21:50:21.552Z",
+      "usuario": "agente",
+      "accion": "INTENTO_BORRADO_DENEGADO",
+      "detalle": "Intento no autorizado de eliminar el caso CASO-2026-0001 por agente (Agente). Bloqueado por regla probatoria RN-05."
+    },
+    {
+      "id": 49,
+      "timestamp": "2026-11-26T21:50:21.547Z",
+      "usuario": "agente",
+      "accion": "CONSULTA_360",
+      "detalle": "Consulta de Ficha Única 360° para DNI 44892103."
+    },
+    {
+      "id": 48,
+      "timestamp": "2026-11-26T21:50:21.544Z",
+      "usuario": "agente",
+      "accion": "LOGIN_EXITOSO",
+      "detalle": "Inicio de sesión exitoso con rol Agente."
+    },
+    {
+      "id": 47,
+      "timestamp": "2026-11-26T21:49:39.315Z",
+      "usuario": "agente",
+      "accion": "CONSULTA_360",
+      "detalle": "Consulta de Ficha Única 360° para DNI 44892103."
+    },
+    {
+      "id": 46,
+      "timestamp": "2026-11-26T21:49:39.308Z",
+      "usuario": "agente",
+      "accion": "CONSULTA_360",
+      "detalle": "Consulta de Ficha Única 360° para DNI 44892103."
+    },
+    {
+      "id": 45,
+      "timestamp": "2026-11-26T21:49:39.300Z",
+      "usuario": "agente",
+      "accion": "LOGIN_EXITOSO",
+      "detalle": "Inicio de sesión exitoso con rol Agente."
+    },
+    {
+      "id": 44,
+      "timestamp": "2026-11-26T21:32:43.461Z",
+      "usuario": "supervisor",
+      "accion": "LOGIN_EXITOSO",
+      "detalle": "Inicio de sesión exitoso con rol Supervisor."
+    },
+    {
+      "id": 43,
+      "timestamp": "2026-11-26T21:32:35.356Z",
+      "usuario": "agente",
+      "accion": "CONSULTA_360",
+      "detalle": "Consulta de Ficha Única 360° para DNI 44892103."
+    },
+    {
+      "id": 42,
+      "timestamp": "2026-11-26T21:32:35.348Z",
+      "usuario": "agente",
+      "accion": "CONSULTA_360",
+      "detalle": "Consulta de Ficha Única 360° para DNI 44892103."
+    },
+    {
+      "id": 41,
+      "timestamp": "2026-11-26T21:32:35.308Z",
+      "usuario": "agente",
+      "accion": "CONSULTA_360",
+      "detalle": "Consulta de Ficha Única 360° para DNI 44892103."
+    },
+    {
+      "id": 40,
+      "timestamp": "2026-11-26T21:32:35.241Z",
+      "usuario": "agente",
+      "accion": "LOGIN_EXITOSO",
+      "detalle": "Inicio de sesión exitoso con rol Agente."
+    },
+    {
+      "id": 39,
+      "timestamp": "2026-11-26T21:32:35.196Z",
+      "usuario": "agente",
+      "accion": "CONSULTA_360",
+      "detalle": "Consulta de Ficha Única 360° para DNI 44892103."
+    },
+    {
+      "id": 38,
+      "timestamp": "2026-11-26T21:32:34.939Z",
+      "usuario": "agente",
+      "accion": "LOGIN_EXITOSO",
+      "detalle": "Inicio de sesión exitoso con rol Agente."
+    },
+    {
       "id": 37,
       "timestamp": "2026-11-26T21:25:53.296Z",
       "usuario": "agente",
