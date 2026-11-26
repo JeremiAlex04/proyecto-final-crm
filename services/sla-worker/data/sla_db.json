@@ -3,23 +3,20 @@
     "CASO-2026-0001": {
       "id_caso": "CASO-2026-0001",
       "plazo_maximo_dias": 15,
-      "dias_habiles_transcurridos": 14,
+      "dias_habiles_transcurridos": 8.5,
       "acuerdo_conciliatorio": false,
-      "semaforo": "ROJO",
-      "alerta_activa": {
-        "nivel": "ROJO_CRITICO",
-        "mensaje": "URGENTE: 93.3% del plazo legal consumido (14/15 días hábiles). Riesgo de infracción Ley 29571."
-      }
+      "semaforo": "VERDE",
+      "alerta_activa": null
     },
     "CASO-2026-0002": {
       "id_caso": "CASO-2026-0002",
       "plazo_maximo_dias": 15,
-      "dias_habiles_transcurridos": 12,
+      "dias_habiles_transcurridos": 13,
       "acuerdo_conciliatorio": false,
       "semaforo": "AMBAR",
       "alerta_activa": {
         "nivel": "AMBAR_PREVENTIVO",
-        "mensaje": "Atención: 80% del plazo INDECOPI transcurrido (12/15 días hábiles). Requiere atención prioritaria."
+        "mensaje": "Alerta: 86.7% del plazo consumido (13/15 días hábiles). Expediente próximo a vencer."
       }
     },
     "CASO-2026-0003": {
@@ -32,6 +29,52 @@
         "nivel": "ROJO_CRITICO",
         "mensaje": "URGENTE: 93.3% del plazo legal transcurrido (14/15 días hábiles). Escalamiento automático a Gerencia de Calidad por riesgo de sanción INDECOPI."
       }
+    },
+    "CASO-2026-0004": {
+      "id_caso": "CASO-2026-0004",
+      "plazo_maximo_dias": 15,
+      "dias_habiles_transcurridos": 13.5,
+      "acuerdo_conciliatorio": false,
+      "semaforo": "ROJO",
+      "alerta_activa": {
+        "nivel": "ROJO_CRITICO",
+        "mensaje": "URGENTE: 90.0% del plazo legal consumido (13.5/15 días hábiles). Atención prioritaria requerida."
+      }
+    },
+    "CASO-2026-0005": {
+      "id_caso": "CASO-2026-0005",
+      "plazo_maximo_dias": 15,
+      "dias_habiles_transcurridos": 11,
+      "acuerdo_conciliatorio": false,
+      "semaforo": "AMBAR",
+      "alerta_activa": {
+        "nivel": "AMBAR_PREVENTIVO",
+        "mensaje": "Alerta: 73.3% del plazo consumido (11/15 días hábiles). Expediente próximo a vencer."
+      }
+    },
+    "CASO-2026-0006": {
+      "id_caso": "CASO-2026-0006",
+      "plazo_maximo_dias": 15,
+      "dias_habiles_transcurridos": 3,
+      "acuerdo_conciliatorio": false,
+      "semaforo": "VERDE",
+      "alerta_activa": null
+    },
+    "CASO-2026-0007": {
+      "id_caso": "CASO-2026-0007",
+      "plazo_maximo_dias": 15,
+      "dias_habiles_transcurridos": 2,
+      "acuerdo_conciliatorio": false,
+      "semaforo": "VERDE",
+      "alerta_activa": null
+    },
+    "CASO-2026-0008": {
+      "id_caso": "CASO-2026-0008",
+      "plazo_maximo_dias": 15,
+      "dias_habiles_transcurridos": 1,
+      "acuerdo_conciliatorio": false,
+      "semaforo": "VERDE",
+      "alerta_activa": null
     }
   },
   "encuestasCsat": [
@@ -45,19 +88,35 @@
     },
     {
       "id": 2,
-      "id_caso": "CASO-2026-0001",
+      "id_caso": "CASO-2026-0006",
       "puntaje_estrellas": 5,
-      "comentario": "Verificación QA RN-08",
-      "canal_atencion": "Consola Omnicanal",
-      "fecha_registro": "2026-11-26T17:39:55.231Z"
+      "comentario": "Resolvieron mi solicitud de reembolso sin complicaciones.",
+      "canal_atencion": "Call Center Fonobús",
+      "fecha_registro": "2026-11-22T11:20:00-05:00"
     },
     {
       "id": 3,
-      "id_caso": "CASO-2026-0001",
+      "id_caso": "CASO-2026-0007",
+      "puntaje_estrellas": 4,
+      "comentario": "Ubicaron mi equipaje el mismo día y me llamaron de inmediato.",
+      "canal_atencion": "BOT AVI WhatsApp",
+      "fecha_registro": "2026-11-23T18:10:00-05:00"
+    },
+    {
+      "id": 4,
+      "id_caso": "CASO-2026-0008",
       "puntaje_estrellas": 5,
-      "comentario": "Verificación QA RN-08",
-      "canal_atencion": "Consola Omnicanal",
-      "fecha_registro": "2026-11-26T20:24:20.724Z"
+      "comentario": "Excelente soporte corporativo para encomiendas.",
+      "canal_atencion": "Ventanilla Terminal Javier Prado",
+      "fecha_registro": "2026-11-25T15:00:00-05:00"
+    },
+    {
+      "id": 5,
+      "id_caso": "CASO-2026-0002",
+      "puntaje_estrellas": 4,
+      "comentario": "Seguimiento constante del área de calidad.",
+      "canal_atencion": "Libro de Reclamaciones Web",
+      "fecha_registro": "2026-11-25T17:30:00-05:00"
     }
   ]
 }

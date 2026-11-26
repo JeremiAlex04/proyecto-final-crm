@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { Lock, RefreshCw, Search, ClipboardList } from 'lucide-react';
-import { Badge, EmptyState } from '../common/Primitives';
+import { Badge, EmptyState, Skeleton } from '../common/Primitives';
 
-export default React.memo(function AuditoriaView({ logs, error, onLoginSupervisor, onRefresh }) {
+export default React.memo(function AuditoriaView({ logs, loading, error, onLoginSupervisor, onRefresh }) {
   const [query, setQuery] = useState('');
 
   const filteredLogs = useMemo(() => {
@@ -41,7 +41,14 @@ export default React.memo(function AuditoriaView({ logs, error, onLoginSuperviso
       )}
 
       <div className="crm-panel overflow-hidden">
-        {error ? (
+        {loading ? (
+          <div className="p-6 space-y-3">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        ) : error ? (
           <EmptyState
             icon={Lock}
             title="Acceso exclusivo para Supervisores"

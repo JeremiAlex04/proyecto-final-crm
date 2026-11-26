@@ -9,7 +9,7 @@ const SERVICES_META = [
   { key: 'legacySoap', name: 'Core Pasajes y Cargo', port: '4004', docs: 'http://localhost:4004/soap/core?wsdl', protocol: 'SOAP 1.1 / WSDL' }
 ];
 
-export default function CircuitBreakerView({ health, circuitBreaker, onToggle }) {
+export default function CircuitBreakerView({ health, circuitBreaker, toggling, onToggle }) {
   const { active, metricas } = circuitBreaker;
 
   return (
@@ -18,14 +18,15 @@ export default function CircuitBreakerView({ health, circuitBreaker, onToggle })
         <span className="crm-label">Integraciones y disponibilidad</span>
         <button
           onClick={onToggle}
-          className={`px-4 py-2.5 rounded-lg text-sm font-semibold transition flex items-center space-x-2 ${
+          disabled={toggling}
+          className={`px-4 py-2.5 rounded-lg text-sm font-semibold transition flex items-center space-x-2 disabled:opacity-60 ${
             active
               ? 'bg-amber-500 hover:bg-amber-600 text-white'
               : 'bg-cds-surface hover:bg-cds-sky text-cds-dark border border-cds-border'
           }`}
         >
-          <RefreshCw className="w-4 h-4" />
-          <span>{active ? 'Restablecer Core' : 'Activar contingencia'}</span>
+          <RefreshCw className={`w-4 h-4 ${toggling ? 'animate-spin' : ''}`} />
+          <span>{toggling ? 'Aplicando cambio...' : active ? 'Restablecer Core' : 'Activar contingencia'}</span>
         </button>
       </div>
 

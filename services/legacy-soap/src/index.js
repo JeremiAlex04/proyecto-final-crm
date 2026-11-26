@@ -53,14 +53,66 @@ const boletosDB = {
     nro_boleto: 'BOL-2026-003',
     dni_pasajero: '72109845',
     nombre_pasajero: 'María Elena Rojas Vega',
-    origen: 'Arequipa',
-    destino: 'Puno',
+    origen: 'Arequipa (Terrapuerto)',
+    destino: 'Puno (Terminal Terrestre)',
     fecha_hora_salida: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
     asiento: '22A',
-    servicio: 'Ica Line Express',
+    servicio: 'Cruzero Evolution',
     estado_boleto: 'CONFIRMADO',
     horas_para_salida: 72.0,
     elegible_reprogramacion: true
+  },
+  'BOL-2026-004': {
+    nro_boleto: 'BOL-2026-004',
+    dni_pasajero: '41283950',
+    nombre_pasajero: 'Jorge Luis Paredes Quispe',
+    origen: 'Lima (Terminal Javier Prado)',
+    destino: 'Trujillo (Terrapuerto)',
+    fecha_hora_salida: new Date(Date.now() + 18 * 3600 * 1000).toISOString(),
+    asiento: '04A',
+    servicio: 'Cruzero Suite (1er Piso)',
+    estado_boleto: 'CONFIRMADO',
+    horas_para_salida: 18.0,
+    elegible_reprogramacion: false
+  },
+  'BOL-2026-005': {
+    nro_boleto: 'BOL-2026-005',
+    dni_pasajero: '70549122',
+    nombre_pasajero: 'Lucía Fernanda Salazar Díaz',
+    origen: 'Cusco (Terminal Terrestre)',
+    destino: 'Lima (Terminal Javier Prado)',
+    fecha_hora_salida: new Date(Date.now() + 60 * 3600 * 1000).toISOString(),
+    asiento: '11C',
+    servicio: 'Cruzero Suite (2do Piso)',
+    estado_boleto: 'CONFIRMADO',
+    horas_para_salida: 60.0,
+    elegible_reprogramacion: true
+  },
+  'BOL-2026-006': {
+    nro_boleto: 'BOL-2026-006',
+    dni_pasajero: '46812039',
+    nombre_pasajero: 'Ricardo Martín Villanueva Torres',
+    origen: 'Lima (Terminal Plaza Norte)',
+    destino: 'Chiclayo (Terminal Bolognesi)',
+    fecha_hora_salida: new Date(Date.now() + 36 * 3600 * 1000).toISOString(),
+    asiento: '19B',
+    servicio: 'Cruzero Plus',
+    estado_boleto: 'CONFIRMADO',
+    horas_para_salida: 36.0,
+    elegible_reprogramacion: true
+  },
+  'BOL-2026-007': {
+    nro_boleto: 'BOL-2026-007',
+    dni_pasajero: '73910488',
+    nombre_pasajero: 'Valeria Sofía Castillo Huamán',
+    origen: 'Piura (Terminal Terrestre)',
+    destino: 'Lima (Terminal Javier Prado)',
+    fecha_hora_salida: new Date(Date.now() + 9 * 3600 * 1000).toISOString(),
+    asiento: '27D',
+    servicio: 'Cruzero Evolution',
+    estado_boleto: 'CONFIRMADO',
+    horas_para_salida: 9.0,
+    elegible_reprogramacion: false
   }
 };
 
@@ -88,6 +140,42 @@ const guiasDB = {
     peso_kg: 12.0,
     estado_envio: 'EN_ALMACEN_DESTINO',
     fecha_emision: '2026-11-24T15:00:00-05:00'
+  },
+  'GUIA-2026-8803': {
+    nro_guia: 'GUIA-2026-8803',
+    remitente_dni: '41283950',
+    remitente_nombre: 'Jorge Luis Paredes Quispe',
+    consignatario_nombre: 'Clínica San Pablo Trujillo',
+    origen: 'Lima Cargo (Av. Nicolás Arriola)',
+    destino: 'Trujillo Agencia Cargo',
+    descripcion_carga: 'Instrumental odontológico calibrado (frágil)',
+    peso_kg: 18.4,
+    estado_envio: 'EN_REPARTO',
+    fecha_emision: '2026-11-24T08:15:00-05:00'
+  },
+  'GUIA-2026-8804': {
+    nro_guia: 'GUIA-2026-8804',
+    remitente_dni: '70549122',
+    remitente_nombre: 'Lucía Fernanda Salazar Díaz',
+    consignatario_nombre: 'Textiles Alpaca Export S.A.',
+    origen: 'Cusco Agencia Cargo',
+    destino: 'Lima Cargo (Av. Nicolás Arriola)',
+    descripcion_carga: 'Lote de prendas de alpaca para exportación (4 cajas)',
+    peso_kg: 64.0,
+    estado_envio: 'ENTREGADO',
+    fecha_emision: '2026-11-22T11:45:00-05:00'
+  },
+  'GUIA-2026-8805': {
+    nro_guia: 'GUIA-2026-8805',
+    remitente_dni: '46812039',
+    remitente_nombre: 'Ricardo Martín Villanueva Torres',
+    consignatario_nombre: 'Estudio Contable del Norte S.R.L.',
+    origen: 'Chiclayo Cargo',
+    destino: 'Piura Agencia Central',
+    descripcion_carga: 'Valija de documentación tributaria y contratos',
+    peso_kg: 4.2,
+    estado_envio: 'EN_TRANSITO',
+    fecha_emision: '2026-11-25T16:20:00-05:00'
   }
 };
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { FilePlus2, Trash2, ShieldAlert, Star, Search, Inbox } from 'lucide-react';
-import { Badge, EmptyState } from '../common/Primitives';
+import { FilePlus2, Trash2, ShieldAlert, Star, Search, Inbox, Loader2 } from 'lucide-react';
+import { Badge, EmptyState, Skeleton } from '../common/Primitives';
 
 const SEMAFORO_VARIANT = {
   VERDE: 'success',
@@ -23,10 +23,12 @@ const FILTERS = [
 
 export default React.memo(function ReclamosSlaView({
   casos,
+  loadingCasos,
   selectedCaso,
   slaSimulado,
   deleteBlockedAlert,
   csatStats,
+  savingCsat,
   onSelectCaso,
   onSimularSla,
   onIntentarEliminar,
@@ -110,7 +112,13 @@ export default React.memo(function ReclamosSlaView({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Bandeja izquierda */}
         <div className="crm-panel p-3 space-y-2 max-h-[680px] overflow-y-auto">
-          {casosFiltrados.length === 0 ? (
+          {loadingCasos && casosFiltrados.length === 0 ? (
+            <div className="p-2 space-y-2.5">
+              <Skeleton className="h-20 w-full" />
+              <Skeleton className="h-20 w-full" />
+              <Skeleton className="h-20 w-full" />
+            </div>
+          ) : casosFiltrados.length === 0 ? (
             <EmptyState icon={Inbox} title="Sin expedientes" description="No hay reclamos que coincidan con el filtro." />
           ) : (
             casosFiltrados.map(c => {
@@ -241,9 +249,11 @@ export default React.memo(function ReclamosSlaView({
                 <button
                   type="button"
                   onClick={handleCsat}
-                  className="px-5 py-2 bg-cds-blue hover:bg-cds-royal text-white text-sm font-semibold rounded-lg transition"
+                  disabled={savingCsat}
+                  className="px-5 py-2 bg-cds-blue hover:bg-cds-royal text-white text-sm font-semibold rounded-lg disabled:opacity-60 inline-flex items-center space-x-2 transition"
                 >
-                  Guardar
+                  {savingCsat && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>{savingCsat ? 'Guardando...' : 'Guardar'}</span>
                 </button>
               </div>
             </div>

@@ -6,7 +6,7 @@
       "nombre_pasajero": "Carlos Alberto Mendoza Ramos",
       "origen": "Lima (Terminal Javier Prado)",
       "destino": "Arequipa (Terrapuerto)",
-      "fecha_hora_salida": "2026-11-27T05:39:41.030Z",
+      "fecha_hora_salida": "2026-11-27T09:12:28.389Z",
       "asiento": "14B",
       "servicio": "Cruzero Suite (2do Piso)",
       "estado_boleto": "CONFIRMADO",
@@ -19,10 +19,10 @@
       "nombre_pasajero": "Carlos Alberto Mendoza Ramos",
       "origen": "Lima (Terminal Javier Prado)",
       "destino": "Cusco (Terminal Terrestre)",
-      "fecha_hora_salida": "2026-11-29T20:24:20.626Z",
-      "asiento": "18A",
+      "fecha_hora_salida": "2026-11-28T21:12:28.390Z",
+      "asiento": "08A",
       "servicio": "Cruzero Plus",
-      "estado_boleto": "REPROGRAMADO",
+      "estado_boleto": "CONFIRMADO",
       "horas_para_salida": 48,
       "elegible_reprogramacion": true
     },
@@ -30,35 +30,22 @@
       "nro_boleto": "BOL-2026-003",
       "dni_pasajero": "72109845",
       "nombre_pasajero": "María Elena Rojas Vega",
-      "origen": "Arequipa",
-      "destino": "Puno",
-      "fecha_hora_salida": "2026-11-29T17:39:41.032Z",
+      "origen": "Arequipa (Terrapuerto)",
+      "destino": "Puno (Terminal Terrestre)",
+      "fecha_hora_salida": "2026-11-29T21:12:28.390Z",
       "asiento": "22A",
-      "servicio": "Ica Line Express",
+      "servicio": "Cruzero Evolution",
       "estado_boleto": "CONFIRMADO",
       "horas_para_salida": 72,
       "elegible_reprogramacion": true
     }
   },
-  "cacheGuias": {
-    "GUIA-2026-8801": {
-      "nro_guia": "GUIA-2026-8801",
-      "remitente_dni": "44892103",
-      "remitente_nombre": "Carlos Alberto Mendoza Ramos",
-      "consignatario_nombre": "Distribuidora Andina S.A.C.",
-      "origen": "Lima Cargo (Av. Nicolás Arriola)",
-      "destino": "Arequipa Terminal Cargo",
-      "descripcion_carga": "Equipos electrónicos y repuestos automotrices",
-      "peso_kg": 35.5,
-      "estado_envio": "EN_TRANSITO",
-      "fecha_emision": "2026-11-23T10:30:00-05:00"
-    }
-  },
+  "cacheGuias": {},
   "metricas": {
-    "total_consultas": 39,
-    "atendidas_via_soap": 37,
-    "atendidas_via_cache_resiliencia": 2,
-    "reprogramaciones_aprobadas": 2,
-    "reprogramaciones_bloqueadas_rn02": 2
+    "total_consultas": 6,
+    "atendidas_via_soap": 6,
+    "atendidas_via_cache_resiliencia": 0,
+    "reprogramaciones_aprobadas": 0,
+    "reprogramaciones_bloqueadas_rn02": 0
   }
 }

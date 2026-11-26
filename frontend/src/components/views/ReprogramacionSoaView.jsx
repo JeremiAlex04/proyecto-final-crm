@@ -5,7 +5,9 @@ import { Badge, Skeleton } from '../common/Primitives';
 const BOLETOS_LIST = [
   { id: 'BOL-2026-001', ruta: 'LIM → AQP' },
   { id: 'BOL-2026-002', ruta: 'LIM → CUZ' },
-  { id: 'BOL-2026-003', ruta: 'AQP → PUN' }
+  { id: 'BOL-2026-003', ruta: 'AQP → PUN' },
+  { id: 'BOL-2026-004', ruta: 'LIM → TRU' },
+  { id: 'BOL-2026-005', ruta: 'CUZ → LIM' }
 ];
 
 function cityCode(name = '') {
@@ -14,6 +16,9 @@ function cityCode(name = '') {
   if (upper.includes('AREQUIPA')) return 'AQP';
   if (upper.includes('CUSCO')) return 'CUZ';
   if (upper.includes('PUNO')) return 'PUN';
+  if (upper.includes('TRUJILLO')) return 'TRU';
+  if (upper.includes('CHICLAYO')) return 'CIX';
+  if (upper.includes('PIURA')) return 'PIU';
   return upper.slice(0, 3) || '---';
 }
 
@@ -21,6 +26,7 @@ export default React.memo(function ReprogramacionSoaView({
   selectedBoleto,
   boletoInfo,
   loadingBoleto,
+  processingReprog,
   reprogResult,
   onSelectBoleto,
   onReprogramar,
@@ -88,14 +94,21 @@ export default React.memo(function ReprogramacionSoaView({
         </form>
       </div>
 
-      {loadingBoleto && !boletoInfo ? (
-        <div className="crm-panel p-7 space-y-5">
-          <Skeleton className="h-10 w-64" />
-          <div className="grid grid-cols-4 gap-4">
-            <Skeleton className="h-20" />
-            <Skeleton className="h-20" />
-            <Skeleton className="h-20" />
-            <Skeleton className="h-20" />
+      {loadingBoleto ? (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 crm-panel p-7 space-y-5">
+            <Skeleton className="h-16 w-full" />
+            <div className="grid grid-cols-4 gap-4">
+              <Skeleton className="h-20" />
+              <Skeleton className="h-20" />
+              <Skeleton className="h-20" />
+              <Skeleton className="h-20" />
+            </div>
+          </div>
+          <div className="crm-panel p-6 space-y-4">
+            <Skeleton className="h-6 w-36" />
+            <Skeleton className="h-11 w-full" />
+            <Skeleton className="h-11 w-full" />
           </div>
         </div>
       ) : boletoInfo && (
@@ -195,11 +208,11 @@ export default React.memo(function ReprogramacionSoaView({
               </div>
               <button
                 onClick={() => onReprogramar(nuevoAsiento)}
-                disabled={loadingBoleto}
+                disabled={loadingBoleto || processingReprog}
                 className="w-full py-3 rounded-lg bg-cds-blue hover:bg-cds-royal text-white font-semibold text-sm flex items-center justify-center space-x-2 disabled:opacity-60 transition"
               >
-                <RefreshCw className={`w-4 h-4 text-cds-yellow ${loadingBoleto ? 'animate-spin' : ''}`} />
-                <span>Confirmar cambio</span>
+                <RefreshCw className={`w-4 h-4 text-cds-yellow ${processingReprog ? 'animate-spin' : ''}`} />
+                <span>{processingReprog ? 'Procesando cambio...' : 'Confirmar cambio'}</span>
               </button>
             </div>
 

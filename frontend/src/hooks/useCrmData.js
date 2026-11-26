@@ -19,16 +19,20 @@ export function useCrmData({ token, user, showToast }) {
   const [selectedBoleto, setSelectedBoleto] = useState('BOL-2026-001');
   const [boletoInfo, setBoletoInfo] = useState(null);
   const [loadingBoleto, setLoadingBoleto] = useState(false);
+  const [processingReprog, setProcessingReprog] = useState(false);
   const [reprogResult, setReprogResult] = useState(null);
 
   // Reclamos, SLA & CSAT
   const [casos, setCasos] = useState([]);
+  const [loadingCasos, setLoadingCasos] = useState(false);
   const [selectedCaso, setSelectedCaso] = useState(null);
   const [slaSimulado, setSlaSimulado] = useState(null);
   const [deleteBlockedAlert, setDeleteBlockedAlert] = useState(null);
-  const [csatStats, setCsatStats] = useState({ promedio: 4.8, total: 1 });
+  const [csatStats, setCsatStats] = useState({ promedio: 4.6, total: 5 });
+  const [savingCsat, setSavingCsat] = useState(false);
 
   // Circuit Breaker
+  const [togglingCb, setTogglingCb] = useState(false);
   const [circuitBreaker, setCircuitBreaker] = useState({
     active: false,
     estado: 'CERRADO (NORMAL)',
@@ -37,6 +41,7 @@ export function useCrmData({ token, user, showToast }) {
 
   // Auditoría RBAC
   const [auditoriaLogs, setAuditoriaLogs] = useState([]);
+  const [loadingAuditoria, setLoadingAuditoria] = useState(false);
   const [auditoriaError, setAuditoriaError] = useState('');
 
   const refreshHealth = useCallback(async () => {
@@ -97,13 +102,16 @@ export function useCrmData({ token, user, showToast }) {
   }, [showToast]);
 
   const fetchCasos = useCallback(async () => {
+    setLoadingCasos(true);
     try {
       const { ok, data } = await api.getCasos();
       if (ok) {
         setCasos(data.casos || []);
         setSelectedCaso(prev => prev ? (data.casos.find(c => c.id_caso === prev.id_caso) || data.casos[0]) : data.casos[0] || null);
       }
-    } catch {}
+    } catch {} finally {
+      setLoadingCasos(false);
+    }
   }, []);
 
   const fetchCsat = useCallback(async () => {
@@ -131,6 +139,7 @@ export function useCrmData({ token, user, showToast }) {
   const fetchAuditoria = useCallback(async (overrideToken) => {
     const activeToken = overrideToken ?? token;
     if (!activeToken) return;
+    setLoadingAuditoria(true);
     try {
       const { ok, data } = await api.getAuditoria(activeToken);
       if (ok) {
@@ -140,10 +149,13 @@ export function useCrmData({ token, user, showToast }) {
         setAuditoriaLogs([]);
         setAuditoriaError(data.mensaje || 'Acceso restringido (403 Forbidden): requiere rol Supervisor.');
       }
-    } catch {}
+    } catch {} finally {
+      setLoadingAuditoria(false);
+    }
   }, [token]);
 
   const ejecutarReprogramacion = useCallback(async (nuevoAsiento) => {
+    setProcessingReprog(true);
     try {
       const { ok, data } = await api.reprogramarBoleto(selectedBoleto, {
         nuevo_asiento: nuevoAsiento,
@@ -159,6 +171,8 @@ export function useCrmData({ token, user, showToast }) {
       }
     } catch {
       showToast('error', 'Error de operación', 'No se pudo completar la reprogramación.');
+    } finally {
+      setProcessingReprog(false);
     }
   }, [selectedBoleto, fetchBoleto, fetchCircuitBreaker, showToast]);
 
@@ -201,6 +215,7 @@ export function useCrmData({ token, user, showToast }) {
   }, [showToast]);
 
   const registrarCsat = useCallback(async (idCaso, puntaje, comentario) => {
+    setSavingCsat(true);
     try {
       const { ok } = await api.postCsat({
         id_caso: idCaso,
@@ -212,10 +227,13 @@ export function useCrmData({ token, user, showToast }) {
         showToast('success', 'Calificación guardada', `Evaluación de ${puntaje}/5 registrada para ${idCaso}.`);
         fetchCsat();
       }
-    } catch {}
+    } catch {} finally {
+      setSavingCsat(false);
+    }
   }, [user.canal, fetchCsat, showToast]);
 
   const toggleCircuitBreaker = useCallback(async () => {
+    setTogglingCb(true);
     try {
       const { ok, data } = await api.toggleCircuitBreaker();
       if (ok) {
@@ -230,7 +248,9 @@ export function useCrmData({ token, user, showToast }) {
           data.simular_caida_core_soap ? 'Modo contingencia activado (caché local).' : 'Conexión normal restablecida.'
         );
       }
-    } catch {}
+    } catch {} finally {
+      setTogglingCb(false);
+    }
   }, [showToast]);
 
   // Carga inicial y polling de salud cada 20s
@@ -283,10 +303,12 @@ export function useCrmData({ token, user, showToast }) {
     selectedBoleto,
     boletoInfo,
     loadingBoleto,
+    processingReprog,
     reprogResult,
     fetchBoleto,
     ejecutarReprogramacion,
     casos,
+    loadingCasos,
     selectedCaso,
     setSelectedCaso,
     slaSimulado,
@@ -296,10 +318,13 @@ export function useCrmData({ token, user, showToast }) {
     intentarEliminarCaso,
     crearReclamo,
     csatStats,
+    savingCsat,
     registrarCsat,
     circuitBreaker,
+    togglingCb,
     toggleCircuitBreaker,
     auditoriaLogs,
+    loadingAuditoria,
     auditoriaError,
     fetchAuditoria
   };

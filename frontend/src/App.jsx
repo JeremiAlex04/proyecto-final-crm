@@ -116,6 +116,7 @@ export default function App() {
               selectedBoleto={crm.selectedBoleto}
               boletoInfo={crm.boletoInfo}
               loadingBoleto={crm.loadingBoleto}
+              processingReprog={crm.processingReprog}
               reprogResult={crm.reprogResult}
               onSelectBoleto={crm.fetchBoleto}
               onReprogramar={crm.ejecutarReprogramacion}
@@ -126,10 +127,12 @@ export default function App() {
           {activeTab === 'reclamos-sla' && (
             <ReclamosSlaView
               casos={crm.casos}
+              loadingCasos={crm.loadingCasos}
               selectedCaso={crm.selectedCaso}
               slaSimulado={crm.slaSimulado}
               deleteBlockedAlert={crm.deleteBlockedAlert}
               csatStats={crm.csatStats}
+              savingCsat={crm.savingCsat}
               onSelectCaso={(c) => {
                 crm.setSelectedCaso(c);
                 crm.setDeleteBlockedAlert(null);
@@ -145,6 +148,7 @@ export default function App() {
             <CircuitBreakerView
               health={crm.health}
               circuitBreaker={crm.circuitBreaker}
+              toggling={crm.togglingCb}
               onToggle={crm.toggleCircuitBreaker}
             />
           )}
@@ -152,6 +156,7 @@ export default function App() {
           {activeTab === 'auditoria' && (
             <AuditoriaView
               logs={crm.auditoriaLogs}
+              loading={crm.loadingAuditoria}
               error={crm.auditoriaError}
               onLoginSupervisor={() => loginAs('supervisor')}
               onRefresh={() => crm.fetchAuditoria(token)}

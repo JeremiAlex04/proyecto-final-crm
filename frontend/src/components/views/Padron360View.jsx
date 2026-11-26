@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
-import { Search, ShieldCheck, Ticket, Package, FilePlus2, Code2 } from 'lucide-react';
-import { Badge } from '../common/Primitives';
+import { Search, ShieldCheck, Ticket, Package, FilePlus2, Code2, Loader2 } from 'lucide-react';
+import { Badge, Skeleton } from '../common/Primitives';
+
+const CLIENTES_RECIENTES = [
+  { dni: '44892103', nombre: 'Carlos Mendoza' },
+  { dni: '72109845', nombre: 'María Rojas' },
+  { dni: '41283950', nombre: 'Jorge Paredes' },
+  { dni: '70549122', nombre: 'Lucía Salazar' },
+  { dni: '46812039', nombre: 'Ricardo Villanueva' },
+  { dni: '73910488', nombre: 'Valeria Castillo' }
+];
 
 export default function Padron360View({
   cliente,
@@ -22,31 +31,74 @@ export default function Padron360View({
 
   return (
     <div className="space-y-6">
-      {/* Barra de búsqueda de cliente */}
-      <div className="crm-panel p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <span className="crm-label">Consulta de Padrón Único</span>
-        <form onSubmit={handleSubmit} className="flex items-center gap-3">
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={dniInput}
-              onChange={(e) => setDniInput(e.target.value)}
-              placeholder="Número de DNI..."
-              className="pl-10 pr-4 py-2.5 text-sm font-mono rounded-lg border border-cds-border bg-cds-surface focus:bg-white focus:border-cds-blue focus:outline-none w-56 tabular-nums"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loadingCliente}
-            className="px-5 py-2.5 rounded-lg bg-cds-blue hover:bg-cds-royal text-white text-sm font-semibold disabled:opacity-60 transition"
-          >
-            {loadingCliente ? 'Buscando...' : 'Consultar'}
-          </button>
-        </form>
+      {/* Barra de búsqueda + accesos recientes */}
+      <div className="crm-panel p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <span className="crm-label">Consulta de Padrón Único</span>
+          <form onSubmit={handleSubmit} className="flex items-center gap-3">
+            <div className="relative">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={dniInput}
+                onChange={(e) => setDniInput(e.target.value)}
+                placeholder="Número de DNI..."
+                className="pl-10 pr-4 py-2.5 text-sm font-mono rounded-lg border border-cds-border bg-cds-surface focus:bg-white focus:border-cds-blue focus:outline-none w-56 tabular-nums"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loadingCliente}
+              className="px-5 py-2.5 rounded-lg bg-cds-blue hover:bg-cds-royal text-white text-sm font-semibold disabled:opacity-60 inline-flex items-center space-x-2 transition"
+            >
+              {loadingCliente && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>{loadingCliente ? 'Consultando...' : 'Consultar'}</span>
+            </button>
+          </form>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-cds-border/70">
+          <span className="text-xs text-slate-400 font-medium mr-1">Recientes:</span>
+          {CLIENTES_RECIENTES.map(c => (
+            <button
+              key={c.dni}
+              type="button"
+              onClick={() => { setDniInput(c.dni); onSearchCliente(c.dni); }}
+              className={`px-3 py-1 rounded-md text-xs font-medium border transition ${
+                cliente?.dni === c.dni
+                  ? 'bg-cds-dark text-white border-cds-dark'
+                  : 'bg-cds-surface text-slate-700 border-cds-border hover:border-cds-blue'
+              }`}
+            >
+              {c.nombre}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {cliente && (
+      {loadingCliente ? (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="crm-panel p-6 space-y-4">
+            <div className="flex items-center space-x-3">
+              <Skeleton className="w-14 h-14 rounded-xl" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="h-4 w-28" />
+              </div>
+            </div>
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-20 w-full" />
+          </div>
+          <div className="lg:col-span-2 crm-panel p-6 space-y-4">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-14 w-full" />
+            <Skeleton className="h-14 w-full" />
+            <Skeleton className="h-5 w-44 mt-4" />
+            <Skeleton className="h-14 w-full" />
+          </div>
+        </div>
+      ) : cliente && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Perfil del Cliente */}
           <div className="crm-panel p-6 space-y-5">

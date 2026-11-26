@@ -5,11 +5,20 @@ const ENDPOINTS = {
   LEGACY_SOAP: import.meta.env.VITE_LEGACY_SOAP_URL || 'http://localhost:4004'
 };
 
-async function request(url, options = {}) {
+// Simulación realista de latencia de red y procesamiento backend (en ms)
+function simulateProcessing(minMs = 450, maxMs = 850) {
+  const ms = Math.floor(Math.random() * (maxMs - minMs + 1)) + minMs;
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function request(url, options = {}, latency = [450, 750]) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
   try {
-    const res = await fetch(url, { ...options, signal: controller.signal });
+    const [res] = await Promise.all([
+      fetch(url, { ...options, signal: controller.signal }),
+      latency ? simulateProcessing(latency[0], latency[1]) : Promise.resolve()
+    ]);
     const contentType = res.headers.get('content-type') || '';
     const data = contentType.includes('application/json') ? await res.json() : await res.text();
     return { ok: res.ok, status: res.status, data };
@@ -48,49 +57,66 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password })
-    }),
+    }, [500, 800]),
 
-  getCliente: (dni) => request(`${ENDPOINTS.CRM_CORE}/api/v1/clientes/${dni}`),
-  getCasos: () => request(`${ENDPOINTS.CRM_CORE}/api/v1/casos`),
+  getCliente: (dni) =>
+    request(`${ENDPOINTS.CRM_CORE}/api/v1/clientes/${dni}`, {}, [550, 850]),
+
+  getCasos: () =>
+    request(`${ENDPOINTS.CRM_CORE}/api/v1/casos`, {}, [450, 750]),
+
   createCaso: (payload, token) =>
     request(`${ENDPOINTS.CRM_CORE}/api/v1/casos`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
       body: JSON.stringify(payload)
-    }),
+    }, [900, 1250]),
+
   deleteCaso: (id, token) =>
     request(`${ENDPOINTS.CRM_CORE}/api/v1/casos/${id}`, {
       method: 'DELETE',
       headers: authHeaders(token)
-    }),
+    }, [600, 900]),
+
   getAuditoria: (token) =>
     request(`${ENDPOINTS.CRM_CORE}/api/v1/auditoria/bitacora`, {
       headers: authHeaders(token)
-    }),
+    }, [600, 900]),
 
-  getBoleto: (nroBoleto) => request(`${ENDPOINTS.SOA_ADAPTER}/api/v1/boletos/${nroBoleto}`),
+  // Mediación REST <-> SOAP (latencia mayor realista por consulta al Core Legado)
+  getBoleto: (nroBoleto) =>
+    request(`${ENDPOINTS.SOA_ADAPTER}/api/v1/boletos/${nroBoleto}`, {}, [700, 1050]),
+
   reprogramarBoleto: (nroBoleto, payload) =>
     request(`${ENDPOINTS.SOA_ADAPTER}/api/v1/boletos/${nroBoleto}/reprogramar`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
-    }),
-  getGuiaCargo: (nroGuia) => request(`${ENDPOINTS.SOA_ADAPTER}/api/v1/guias/${nroGuia}`),
-  getCircuitBreaker: () => request(`${ENDPOINTS.SOA_ADAPTER}/api/v1/circuit-breaker/estado`),
+    }, [1000, 1400]),
+
+  getGuiaCargo: (nroGuia) =>
+    request(`${ENDPOINTS.SOA_ADAPTER}/api/v1/guias/${nroGuia}`, {}, [750, 1100]),
+
+  getCircuitBreaker: () =>
+    request(`${ENDPOINTS.SOA_ADAPTER}/api/v1/circuit-breaker/estado`, {}, [300, 500]),
+
   toggleCircuitBreaker: () =>
-    request(`${ENDPOINTS.SOA_ADAPTER}/api/v1/circuit-breaker/toggle`, { method: 'POST' }),
+    request(`${ENDPOINTS.SOA_ADAPTER}/api/v1/circuit-breaker/toggle`, { method: 'POST' }, [650, 950]),
 
   simularSla: (idCaso, dias) =>
     request(`${ENDPOINTS.SLA_WORKER}/api/v1/sla/simular-avance`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id_caso: idCaso, dias_habiles_a_simular: dias })
-    }),
-  getCsat: () => request(`${ENDPOINTS.SLA_WORKER}/api/v1/sla/csat`),
+    }, [350, 550]),
+
+  getCsat: () =>
+    request(`${ENDPOINTS.SLA_WORKER}/api/v1/sla/csat`, {}, [350, 550]),
+
   postCsat: (payload) =>
     request(`${ENDPOINTS.SLA_WORKER}/api/v1/sla/csat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
-    })
+    }, [750, 1050])
 };
