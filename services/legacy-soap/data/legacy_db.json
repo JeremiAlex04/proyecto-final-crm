@@ -1,0 +1,69 @@
+{
+  "boletosDB": {
+    "BOL-2026-001": {
+      "nro_boleto": "BOL-2026-001",
+      "dni_pasajero": "44892103",
+      "nombre_pasajero": "Carlos Alberto Mendoza Ramos",
+      "origen": "Lima (Terminal Javier Prado)",
+      "destino": "Arequipa (Terrapuerto)",
+      "fecha_hora_salida": "2026-11-27T05:39:41.030Z",
+      "asiento": "14B",
+      "servicio": "Cruzero Suite (2do Piso)",
+      "estado_boleto": "CONFIRMADO",
+      "horas_para_salida": 12,
+      "elegible_reprogramacion": false
+    },
+    "BOL-2026-002": {
+      "nro_boleto": "BOL-2026-002",
+      "dni_pasajero": "44892103",
+      "nombre_pasajero": "Carlos Alberto Mendoza Ramos",
+      "origen": "Lima (Terminal Javier Prado)",
+      "destino": "Cusco (Terminal Terrestre)",
+      "fecha_hora_salida": "2026-11-29T20:24:20.626Z",
+      "asiento": "18A",
+      "servicio": "Cruzero Plus",
+      "estado_boleto": "REPROGRAMADO",
+      "horas_para_salida": 48,
+      "elegible_reprogramacion": true
+    },
+    "BOL-2026-003": {
+      "nro_boleto": "BOL-2026-003",
+      "dni_pasajero": "72109845",
+      "nombre_pasajero": "María Elena Rojas Vega",
+      "origen": "Arequipa",
+      "destino": "Puno",
+      "fecha_hora_salida": "2026-11-29T17:39:41.032Z",
+      "asiento": "22A",
+      "servicio": "Ica Line Express",
+      "estado_boleto": "CONFIRMADO",
+      "horas_para_salida": 72,
+      "elegible_reprogramacion": true
+    }
+  },
+  "guiasDB": {
+    "GUIA-2026-8801": {
+      "nro_guia": "GUIA-2026-8801",
+      "remitente_dni": "44892103",
+      "remitente_nombre": "Carlos Alberto Mendoza Ramos",
+      "consignatario_nombre": "Distribuidora Andina S.A.C.",
+      "origen": "Lima Cargo (Av. Nicolás Arriola)",
+      "destino": "Arequipa Terminal Cargo",
+      "descripcion_carga": "Equipos electrónicos y repuestos automotrices",
+      "peso_kg": 35.5,
+      "estado_envio": "EN_TRANSITO",
+      "fecha_emision": "2026-11-23T10:30:00-05:00"
+    },
+    "GUIA-2026-8802": {
+      "nro_guia": "GUIA-2026-8802",
+      "remitente_dni": "72109845",
+      "remitente_nombre": "María Elena Rojas Vega",
+      "consignatario_nombre": "Agroindustrias del Sur E.I.R.L.",
+      "origen": "Arequipa Cargo",
+      "destino": "Cusco Wanchaq",
+      "descripcion_carga": "Muestras de insumos agrícolas",
+      "peso_kg": 12,
+      "estado_envio": "EN_ALMACEN_DESTINO",
+      "fecha_emision": "2026-11-24T15:00:00-05:00"
+    }
+  }
+}

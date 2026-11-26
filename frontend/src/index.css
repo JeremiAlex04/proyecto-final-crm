@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-cds-surface text-slate-900 font-sans antialiased text-[15px];
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+}
+
+@layer components {
+  .crm-panel {
+    @apply bg-white rounded-xl shadow-crm-card;
+  }
+
+  .crm-label {
+    @apply text-xs font-semibold uppercase tracking-[0.06em] text-slate-500;
+  }
+
+  .crm-sidebar-pattern {
+    background-color: #001233;
+    background-image:
+      radial-gradient(circle at 85% 12%, rgba(255, 210, 0, 0.08) 0%, transparent 45%),
+      radial-gradient(circle at 15% 88%, rgba(0, 71, 179, 0.25) 0%, transparent 50%);
+  }
+}
+
+/* Scrollbar corporativo */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

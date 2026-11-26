@@ -1,0 +1,63 @@
+{
+  "slaExpedientes": {
+    "CASO-2026-0001": {
+      "id_caso": "CASO-2026-0001",
+      "plazo_maximo_dias": 15,
+      "dias_habiles_transcurridos": 14,
+      "acuerdo_conciliatorio": false,
+      "semaforo": "ROJO",
+      "alerta_activa": {
+        "nivel": "ROJO_CRITICO",
+        "mensaje": "URGENTE: 93.3% del plazo legal consumido (14/15 días hábiles). Riesgo de infracción Ley 29571."
+      }
+    },
+    "CASO-2026-0002": {
+      "id_caso": "CASO-2026-0002",
+      "plazo_maximo_dias": 15,
+      "dias_habiles_transcurridos": 12,
+      "acuerdo_conciliatorio": false,
+      "semaforo": "AMBAR",
+      "alerta_activa": {
+        "nivel": "AMBAR_PREVENTIVO",
+        "mensaje": "Atención: 80% del plazo INDECOPI transcurrido (12/15 días hábiles). Requiere atención prioritaria."
+      }
+    },
+    "CASO-2026-0003": {
+      "id_caso": "CASO-2026-0003",
+      "plazo_maximo_dias": 15,
+      "dias_habiles_transcurridos": 14,
+      "acuerdo_conciliatorio": false,
+      "semaforo": "ROJO",
+      "alerta_activa": {
+        "nivel": "ROJO_CRITICO",
+        "mensaje": "URGENTE: 93.3% del plazo legal transcurrido (14/15 días hábiles). Escalamiento automático a Gerencia de Calidad por riesgo de sanción INDECOPI."
+      }
+    }
+  },
+  "encuestasCsat": [
+    {
+      "id": 1,
+      "id_caso": "CASO-2026-0001",
+      "puntaje_estrellas": 5,
+      "comentario": "Atención rápida y clara en ventanilla Javier Prado.",
+      "canal_atencion": "Ventanilla Terminal Javier Prado",
+      "fecha_registro": "2026-11-20T16:40:00-05:00"
+    },
+    {
+      "id": 2,
+      "id_caso": "CASO-2026-0001",
+      "puntaje_estrellas": 5,
+      "comentario": "Verificación QA RN-08",
+      "canal_atencion": "Consola Omnicanal",
+      "fecha_registro": "2026-11-26T17:39:55.231Z"
+    },
+    {
+      "id": 3,
+      "id_caso": "CASO-2026-0001",
+      "puntaje_estrellas": 5,
+      "comentario": "Verificación QA RN-08",
+      "canal_atencion": "Consola Omnicanal",
+      "fecha_registro": "2026-11-26T20:24:20.724Z"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Plataforma CRM Omnicanal — Transportes Cruz del Sur S.A.C. (Especificación Unificada)",
+    "version": "1.0.0",
+    "description": "Contrato OpenAPI 3.0 consolidado de los microservicios REST (crm-core :4001, soa-adapter :4002, sla-worker :4003) integrados con el Core Legado SOAP 1.1 (:4004)."
+  },
+  "servers": [
+    { "url": "http://localhost:4001", "description": "CRM Core API (JWT, Padrón 360°, Casos, Auditoría)" },
+    { "url": "http://localhost:4002", "description": "SOA Adapter (Mediador REST <-> SOAP, RN-02, R-01)" },
+    { "url": "http://localhost:4003", "description": "SLA Worker (INDECOPI 15 días RN-01, CSAT RN-08)" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    }
+  },
+  "paths": {
+    "/api/v1/auth/login": { "post": { "summary": "Autenticación JWT (Agente / Supervisor)", "responses": { "200": { "description": "JWT emitido" } } } },
+    "/api/v1/clientes/{dni}": { "get": { "summary": "Consultar Padrón Único 360°", "responses": { "200": { "description": "Golden Record" } } } },
+    "/api/v1/casos": {
+      "get": { "summary": "Listar expedientes de reclamos", "responses": { "200": { "description": "Lista de casos" } } },
+      "post": { "summary": "Crear reclamo (RN-01 15d, RN-07 PCI-DSS)", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Creado" } } }
+    },
+    "/api/v1/casos/{id}": {
+      "delete": { "summary": "Bloqueo inmutabilidad legal (RN-05)", "security": [{ "bearerAuth": [] }], "responses": { "403": { "description": "Prohibido por RN-05" } } }
+    },
+    "/api/v1/auditoria/bitacora": {
+      "get": { "summary": "Bitácora inmutable (Solo Supervisor RBAC)", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Eventos persistidos" } } }
+    },
+    "/api/v1/boletos/{nroBoleto}": { "get": { "summary": "Consultar boleto vía SOAP + Caché R-01", "responses": { "200": { "description": "Boleto" } } } },
+    "/api/v1/boletos/{nroBoleto}/reprogramar": { "post": { "summary": "Reprogramar boleto validando RN-02 (>=24h)", "responses": { "200": { "description": "Aprobado" }, "400": { "description": "Rechazado RN-02" } } } },
+    "/api/v1/guias/{nroGuia}": { "get": { "summary": "Consultar guía de encomienda Cargo vía SOAP", "responses": { "200": { "description": "Guía Cargo" } } } },
+    "/api/v1/circuit-breaker/toggle": { "post": { "summary": "Alternar simulación de caída del Core SOAP (R-01)", "responses": { "200": { "description": "Alternado" } } } },
+    "/api/v1/sla/simular-avance": { "post": { "summary": "Simular días hábiles INDECOPI (Semáforo RN-01)", "responses": { "200": { "description": "Semáforo actualizado" } } } },
+    "/api/v1/sla/csat": {
+      "get": { "summary": "Consultar promedio y encuestas CSAT (RN-08)", "responses": { "200": { "description": "Estadísticas CSAT" } } },
+      "post": { "summary": "Registrar encuesta CSAT al cierre (RN-08)", "responses": { "201": { "description": "Registrada" } } }
+    }
+  }
+}

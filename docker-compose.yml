@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  legacy-soap:
+    build:
+      context: .
+      dockerfile: ./services/legacy-soap/Dockerfile
+    container_name: cds-legacy-soap
+    ports:
+      - "4004:4004"
+    networks:
+      - crm-network
+    restart: always
+
+  soa-adapter:
+    build: ./services/soa-adapter
+    container_name: cds-soa-adapter
+    ports:
+      - "4002:4002"
+    environment:
+      - SOAP_WSDL_URL=http://legacy-soap:4004/soap/core?wsdl
+    depends_on:
+      - legacy-soap
+    networks:
+      - crm-network
+    restart: always
+
+  crm-core:
+    build: ./services/crm-core
+    container_name: cds-crm-core
+    ports:
+      - "4001:4001"
+    networks:
+      - crm-network
+    restart: always
+
+  sla-worker:
+    build: ./services/sla-worker
+    container_name: cds-sla-worker
+    ports:
+      - "4003:4003"
+    depends_on:
+      - crm-core
+    networks:
+      - crm-network
+    restart: always
+
+  frontend:
+    build: ./frontend
+    container_name: cds-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - crm-core
+      - soa-adapter
+    networks:
+      - crm-network
+    restart: always
+
+networks:
+  crm-network:
+    driver: bridge

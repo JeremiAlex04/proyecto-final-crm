@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="CruzDelSurCoreService"
+             targetNamespace="http://cruzdelsur.com.pe/soap/legacy"
+             xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:tns="http://cruzdelsur.com.pe/soap/legacy"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <!-- ========================================== -->
+  <!-- 1. DEFINICIÓN DE TIPOS (ESQUEMA XSD)      -->
+  <!-- ========================================== -->
+  <types>
+    <xsd:schema targetNamespace="http://cruzdelsur.com.pe/soap/legacy" elementFormDefault="qualified">
+      
+      <!-- Consultar Boleto -->
+      <xsd:element name="ConsultarBoletoRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="nro_boleto" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="ConsultarBoletoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="nro_boleto" type="xsd:string"/>
+            <xsd:element name="dni_pasajero" type="xsd:string"/>
+            <xsd:element name="nombre_pasajero" type="xsd:string"/>
+            <xsd:element name="origen" type="xsd:string"/>
+            <xsd:element name="destino" type="xsd:string"/>
+            <xsd:element name="fecha_hora_salida" type="xsd:string"/>
+            <xsd:element name="asiento" type="xsd:string"/>
+            <xsd:element name="servicio" type="xsd:string"/>
+            <xsd:element name="estado_boleto" type="xsd:string"/>
+            <xsd:element name="horas_para_salida" type="xsd:double"/>
+            <xsd:element name="elegible_reprogramacion" type="xsd:boolean"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- Reprogramar Boleto -->
+      <xsd:element name="ReprogramarBoletoRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="nro_boleto" type="xsd:string"/>
+            <xsd:element name="nueva_fecha_salida" type="xsd:string"/>
+            <xsd:element name="nuevo_asiento" type="xsd:string"/>
+            <xsd:element name="motivo" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="ReprogramarBoletoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="resultado" type="xsd:string"/>
+            <xsd:element name="nro_boleto" type="xsd:string"/>
+            <xsd:element name="estado" type="xsd:string"/>
+            <xsd:element name="mensaje" type="xsd:string"/>
+            <xsd:element name="fecha_confirmada" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- Consultar Guia de Carga -->
+      <xsd:element name="ConsultarGuiaCargoRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="nro_guia" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="ConsultarGuiaCargoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="nro_guia" type="xsd:string"/>
+            <xsd:element name="remitente_dni" type="xsd:string"/>
+            <xsd:element name="remitente_nombre" type="xsd:string"/>
+            <xsd:element name="consignatario_nombre" type="xsd:string"/>
+            <xsd:element name="origen" type="xsd:string"/>
+            <xsd:element name="destino" type="xsd:string"/>
+            <xsd:element name="descripcion_carga" type="xsd:string"/>
+            <xsd:element name="peso_kg" type="xsd:double"/>
+            <xsd:element name="estado_envio" type="xsd:string"/>
+            <xsd:element name="fecha_emision" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+    </xsd:schema>
+  </types>
+
+  <!-- ========================================== -->
+  <!-- 2. MENSAJES (MESSAGES)                    -->
+  <!-- ========================================== -->
+  <message name="ConsultarBoletoInput">
+    <part name="parameters" element="tns:ConsultarBoletoRequest"/>
+  </message>
+  <message name="ConsultarBoletoOutput">
+    <part name="parameters" element="tns:ConsultarBoletoResponse"/>
+  </message>
+
+  <message name="ReprogramarBoletoInput">
+    <part name="parameters" element="tns:ReprogramarBoletoRequest"/>
+  </message>
+  <message name="ReprogramarBoletoOutput">
+    <part name="parameters" element="tns:ReprogramarBoletoResponse"/>
+  </message>
+
+  <message name="ConsultarGuiaCargoInput">
+    <part name="parameters" element="tns:ConsultarGuiaCargoRequest"/>
+  </message>
+  <message name="ConsultarGuiaCargoOutput">
+    <part name="parameters" element="tns:ConsultarGuiaCargoResponse"/>
+  </message>
+
+  <!-- ========================================== -->
+  <!-- 3. PUERTOS Y OPERACIONES (PORT TYPE)       -->
+  <!-- ========================================== -->
+  <portType name="CruzDelSurCorePortType">
+    <operation name="ConsultarBoleto">
+      <input message="tns:ConsultarBoletoInput"/>
+      <output message="tns:ConsultarBoletoOutput"/>
+    </operation>
+    <operation name="ReprogramarBoleto">
+      <input message="tns:ReprogramarBoletoInput"/>
+      <output message="tns:ReprogramarBoletoOutput"/>
+    </operation>
+    <operation name="ConsultarGuiaCargo">
+      <input message="tns:ConsultarGuiaCargoInput"/>
+      <output message="tns:ConsultarGuiaCargoOutput"/>
+    </operation>
+  </portType>
+
+  <!-- ========================================== -->
+  <!-- 4. ENLACE DE PROTOCOLO (SOAP BINDING)      -->
+  <!-- ========================================== -->
+  <binding name="CruzDelSurCoreBinding" type="tns:CruzDelSurCorePortType">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+    
+    <operation name="ConsultarBoleto">
+      <soap:operation soapAction="http://cruzdelsur.com.pe/soap/legacy/ConsultarBoleto"/>
+      <input>
+        <soap:body use="literal"/>
+      </input>
+      <output>
+        <soap:body use="literal"/>
+      </output>
+    </operation>
+
+    <operation name="ReprogramarBoleto">
+      <soap:operation soapAction="http://cruzdelsur.com.pe/soap/legacy/ReprogramarBoleto"/>
+      <input>
+        <soap:body use="literal"/>
+      </input>
+      <output>
+        <soap:body use="literal"/>
+      </output>
+    </operation>
+
+    <operation name="ConsultarGuiaCargo">
+      <soap:operation soapAction="http://cruzdelsur.com.pe/soap/legacy/ConsultarGuiaCargo"/>
+      <input>
+        <soap:body use="literal"/>
+      </input>
+      <output>
+        <soap:body use="literal"/>
+      </output>
+    </operation>
+  </binding>
+
+  <!-- ========================================== -->
+  <!-- 5. SERVICIO Y PUNTO DE ACCESO (SERVICE)    -->
+  <!-- ========================================== -->
+  <service name="CruzDelSurCoreService">
+    <documentation>Servicio SOAP 1.1 Central Legado de Transportes Cruz del Sur S.A.C. (Pasajes y Carga)</documentation>
+    <port name="CruzDelSurCorePort" binding="tns:CruzDelSurCoreBinding">
+      <soap:address location="http://localhost:4004/soap/core"/>
+    </port>
+  </service>
+
+</definitions>

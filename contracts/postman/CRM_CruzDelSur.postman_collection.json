@@ -1,0 +1,283 @@
+{
+  "info": {
+    "name": "Cruz del Sur CRM Omnicanal — SOA & Microservicios (PROY Semana 18)",
+    "_postman_id": "cds-crm-proy-s18-2026",
+    "description": "Colección oficial de pruebas REST, OpenAPI y SOAP 1.1 para la Plataforma CRM Omnicanal de Transportes Cruz del Sur S.A.C. Cubre JWT/RBAC, Padrón 360°, Reprogramación SOAP (RN-02), Cargo SOAP, Reclamos INDECOPI (RN-01, RN-05, RN-07), Circuit Breaker (R-01) y CSAT (RN-08).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "crm_core_url", "value": "http://localhost:4001" },
+    { "key": "soa_adapter_url", "value": "http://localhost:4002" },
+    { "key": "sla_worker_url", "value": "http://localhost:4003" },
+    { "key": "legacy_soap_url", "value": "http://localhost:4004" },
+    { "key": "jwt_token", "value": "" },
+    { "key": "supervisor_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticación Zero-Trust (JWT & RBAC)",
+      "item": [
+        {
+          "name": "Login Agente (Obtiene JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Retorna JWT válido', () => pm.expect(json.token).to.be.a('string'));",
+                  "pm.collectionVariables.set('jwt_token', json.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"agente\",\n  \"password\": \"cruz2026\"\n}" },
+            "url": "{{crm_core_url}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Login Supervisor (Obtiene JWT RBAC)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('supervisor_token', json.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"supervisor\",\n  \"password\": \"cruz2026\"\n}" },
+            "url": "{{crm_core_url}}/api/v1/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Padrón Único 360° & Reclamos (CRM Core :4001)",
+      "item": [
+        {
+          "name": "Consultar Ficha 360° Cliente (DNI 44892103)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Golden Record encontrado', () => pm.expect(pm.response.json().dni).to.eql('44892103'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{crm_core_url}}/api/v1/clientes/44892103"
+          }
+        },
+        {
+          "name": "Crear Reclamo — Bloqueo PCI-DSS (Regla RN-07)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 Bad Request (RN-07)', () => pm.response.to.have.status(400));",
+                  "pm.test('Error BLOQUEO_SEGURIDAD_RN07', () => pm.expect(pm.response.json().error).to.eql('BLOQUEO_SEGURIDAD_RN07'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento_cliente\": \"44892103\",\n  \"tipo_caso\": \"Reclamo Formal\",\n  \"detalle_original\": \"Cobro duplicado en tarjeta 4557-8812-3456-9012\"\n}"
+            },
+            "url": "{{crm_core_url}}/api/v1/casos"
+          }
+        },
+        {
+          "name": "Intentar Borrar Reclamo — Inmutabilidad (Regla RN-05)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403 Forbidden (RN-05)', () => pm.response.to.have.status(403));",
+                  "pm.test('Bloqueo RN-05 activo', () => pm.expect(pm.response.json().resultado).to.eql('OPERACION_BLOQUEADA_RN05'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": "{{crm_core_url}}/api/v1/casos/CASO-2026-0001"
+          }
+        },
+        {
+          "name": "Consultar Bitácora Inmutable (Solo Supervisor RBAC)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK con Supervisor JWT', () => pm.response.to.have.status(200));",
+                  "pm.test('Contiene eventos', () => pm.expect(pm.response.json().eventos.length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{supervisor_token}}" }],
+            "url": "{{crm_core_url}}/api/v1/auditoria/bitacora"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Mediador SOA REST ↔ SOAP & Circuit Breaker (:4002)",
+      "item": [
+        {
+          "name": "Consultar Boleto BOL-2026-001 (Vía SOAP)",
+          "request": { "method": "GET", "url": "{{soa_adapter_url}}/api/v1/boletos/BOL-2026-001" }
+        },
+        {
+          "name": "Reprogramar Boleto < 24h — Rechazo RN-02",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Resultado RECHAZADO_RN02', () => pm.expect(pm.response.json().resultado).to.eql('RECHAZADO_RN02'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nuevo_asiento\": \"18A\"\n}" },
+            "url": "{{soa_adapter_url}}/api/v1/boletos/BOL-2026-001/reprogramar"
+          }
+        },
+        {
+          "name": "Reprogramar Boleto >= 24h — Aprobado SOAP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Resultado REPROGRAMACION_APROBADA', () => pm.expect(pm.response.json().resultado).to.eql('REPROGRAMACION_APROBADA'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nuevo_asiento\": \"18A\",\n  \"motivo\": \"Reprogramación validada vía Postman\"\n}" },
+            "url": "{{soa_adapter_url}}/api/v1/boletos/BOL-2026-002/reprogramar"
+          }
+        },
+        {
+          "name": "Consultar Guía de Carga GUIA-2026-8801 (Vía SOAP)",
+          "request": { "method": "GET", "url": "{{soa_adapter_url}}/api/v1/guias/GUIA-2026-8801" }
+        },
+        {
+          "name": "Alternar Circuit Breaker (Simulación Caída R-01)",
+          "request": { "method": "POST", "url": "{{soa_adapter_url}}/api/v1/circuit-breaker/toggle" }
+        }
+      ]
+    },
+    {
+      "name": "4. Motor SLA INDECOPI & CSAT (:4003)",
+      "item": [
+        {
+          "name": "Simular Avance a Día 14 (Semáforo Rojo 93.3% RN-01)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Semáforo ROJO', () => pm.expect(pm.response.json().semaforo_resultante).to.eql('ROJO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"id_caso\": \"CASO-2026-0001\",\n  \"dias_habiles_a_simular\": 14\n}" },
+            "url": "{{sla_worker_url}}/api/v1/sla/simular-avance"
+          }
+        },
+        {
+          "name": "Registrar Encuesta CSAT (Regla RN-08)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"id_caso\": \"CASO-2026-0001\",\n  \"puntaje_estrellas\": 5,\n  \"comentario\": \"Excelente atención en el plazo INDECOPI\"\n}" },
+            "url": "{{sla_worker_url}}/api/v1/sla/csat"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Servicio SOAP 1.1 Legado Directo (:4004)",
+      "item": [
+        {
+          "name": "Obtener Contrato WSDL 1.1",
+          "request": { "method": "GET", "url": "{{legacy_soap_url}}/soap/core?wsdl" }
+        },
+        {
+          "name": "SOAP XML Directo — ConsultarBoleto",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "text/xml; charset=utf-8" },
+              { "key": "SOAPAction", "value": "\"http://cruzdelsur.com.pe/soa/legacy/ConsultarBoleto\"" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://cruzdelsur.com.pe/soa/legacy\">\n  <soap:Body>\n    <tns:ConsultarBoletoRequest>\n      <tns:nro_boleto>BOL-2026-002</tns:nro_boleto>\n    </tns:ConsultarBoletoRequest>\n  </soap:Body>\n</soap:Envelope>"
+            },
+            "url": "{{legacy_soap_url}}/soap/core"
+          }
+        },
+        {
+          "name": "SOAP XML Directo — ConsultarGuiaCargo",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "text/xml; charset=utf-8" },
+              { "key": "SOAPAction", "value": "\"http://cruzdelsur.com.pe/soa/legacy/ConsultarGuiaCargo\"" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://cruzdelsur.com.pe/soa/legacy\">\n  <soap:Body>\n    <tns:ConsultarGuiaCargoRequest>\n      <tns:nro_guia>GUIA-2026-8801</tns:nro_guia>\n    </tns:ConsultarGuiaCargoRequest>\n  </soap:Body>\n</soap:Envelope>"
+            },
+            "url": "{{legacy_soap_url}}/soap/core"
+          }
+        }
+      ]
+    }
+  ]
+}

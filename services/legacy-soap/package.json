@@ -1,0 +1,14 @@
+{
+  "name": "cruz-del-sur-legacy-soap",
+  "version": "1.0.0",
+  "description": "Servidor SOAP 1.1 Legacy de Transportes Cruz del Sur S.A.C. (Pasajes y Carga)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "soap": "^1.1.7"
+  }
+}
