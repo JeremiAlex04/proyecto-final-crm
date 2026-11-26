@@ -47,7 +47,7 @@ async function runTests() {
 
   try {
     // 1. Verificar WSDL del servicio SOAP (Puerto 4004)
-    console.log('[1/8] Verificando Contrato WSDL 1.1 del Core SOAP (Puerto 4004)...');
+    console.log('[1/12] Verificando Contrato WSDL 1.1 del Core SOAP (Puerto 4004)...');
     const wsdlRes = await httpRequest('http://localhost:4004/soap/core?wsdl');
     if (typeof wsdlRes.data === 'string' && wsdlRes.data.includes('CruzDelSurCoreService')) {
       console.log('  -> [OK] Contrato WSDL 1.1 validado y entregado por el servidor.');
@@ -56,7 +56,7 @@ async function runTests() {
     }
 
     // 2. Verificar Adaptador SOA: Consulta de Boleto vía SOAP (Puerto 4002)
-    console.log('\n[2/8] Verificando Adaptador SOA (REST -> SOAP): Consultar Boleto...');
+    console.log('\n[2/12] Verificando Adaptador SOA (REST -> SOAP): Consultar Boleto...');
     const b1 = await httpRequest('http://localhost:4002/api/v1/boletos/BOL-2026-001');
     if (b1.status === 200 && b1.data.nro_boleto === 'BOL-2026-001') {
       console.log(`  -> [OK] Boleto consultado: ${b1.data.nombre_pasajero} (${b1.data.horas_para_salida}h restantes).`);
@@ -65,7 +65,7 @@ async function runTests() {
     }
 
     // 3. Verificar Bloqueo por Regla RN-02 (< 24 horas)
-    console.log('\n[3/8] Verificando Regla RN-02: Bloqueo de reprogramación en < 24h...');
+    console.log('\n[3/12] Verificando Regla RN-02: Bloqueo de reprogramación en < 24h...');
     const rep1 = await httpRequest('http://localhost:4002/api/v1/boletos/BOL-2026-001/reprogramar', 'POST', {});
     if (rep1.status === 400 && rep1.data.resultado === 'RECHAZADO_RN02') {
       console.log('  -> [OK] Bloqueo exitoso por Regla RN-02 (Código 400 Bad Request).');
@@ -74,7 +74,7 @@ async function runTests() {
     }
 
     // 4. Verificar Aprobación por Regla RN-02 (>= 24 horas) vía SOAP
-    console.log('\n[4/8] Verificando Aprobación de reprogramación en >= 24h vía SOAP...');
+    console.log('\n[4/12] Verificando Aprobación de reprogramación en >= 24h vía SOAP...');
     const rep2 = await httpRequest('http://localhost:4002/api/v1/boletos/BOL-2026-002/reprogramar', 'POST', { nuevo_asiento: '18A' });
     if (rep2.status === 200 && rep2.data.resultado === 'REPROGRAMACION_APROBADA') {
       console.log('  -> [OK] Reprogramación aprobada y persistida en el Core SOAP.');
@@ -83,7 +83,7 @@ async function runTests() {
     }
 
     // 5. Verificar Circuit Breaker y Fallback en Caché (Riesgo R-01)
-    console.log('\n[5/8] Verificando Resiliencia Circuit Breaker ante caída de Core...');
+    console.log('\n[5/12] Verificando Resiliencia Circuit Breaker ante caída de Core...');
     await httpRequest('http://localhost:4002/api/v1/circuit-breaker/toggle', 'POST');
     const b1_cache = await httpRequest('http://localhost:4002/api/v1/boletos/BOL-2026-001');
     await httpRequest('http://localhost:4002/api/v1/circuit-breaker/toggle', 'POST'); // Restablecer
