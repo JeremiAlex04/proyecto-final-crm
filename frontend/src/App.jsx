@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { api } from './services/api';
 import { useToast } from './hooks/useToast';
 import { useAuth } from './hooks/useAuth';
 import { useCrmData } from './hooks/useCrmData';
@@ -18,6 +19,7 @@ import AuditoriaView from './components/views/AuditoriaView';
 import XmlSoapModal from './components/modals/XmlSoapModal';
 import NuevoReclamoModal from './components/modals/NuevoReclamoModal';
 import ClienteModal from './components/modals/ClienteModal';
+import DetalleEntidadModal from './components/modals/DetalleEntidadModal';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -25,6 +27,7 @@ export default function App() {
   const [xmlModal, setXmlModal] = useState({ open: false, payload: '' });
   const [reclamoModal, setReclamoModal] = useState({ open: false, dni: '', ref: '', servicio: 'Pasajes - Cruzero Suite' });
   const [clienteModal, setClienteModal] = useState({ open: false, clienteEdit: null });
+  const [detailModal, setDetailModal] = useState({ open: false, type: null, loading: false, error: '', data: null });
 
   const { toast, showToast, dismissToast } = useToast();
   const { token, user, authenticating, loginAs, toggleRole } = useAuth(showToast);
@@ -34,26 +37,52 @@ export default function App() {
     setXmlModal({ open: true, payload });
   }, []);
 
-  const handleSelectBoletoFromPadron = useCallback((nroBoleto) => {
-    crm.fetchBoleto(nroBoleto);
-    setActiveTab('simulador-soa');
-  }, [crm]);
+  // Consultas rápidas en ventana modal (sin saltar de sección)
+  const openBoletoModal = useCallback(async (nroBoleto) => {
+    setDetailModal({ open: true, type: 'boleto', loading: true, error: '', data: null });
+    try {
+      const { ok, data } = await api.getBoleto(nroBoleto);
+      if (ok) {
+        setDetailModal({ open: true, type: 'boleto', loading: false, error: '', data });
+      } else {
+        setDetailModal({ open: true, type: 'boleto', loading: false, error: data?.mensaje || `Boleto ${nroBoleto} no encontrado.`, data: null });
+      }
+    } catch {
+      setDetailModal({ open: true, type: 'boleto', loading: false, error: 'No se pudo consultar el servicio de pasajes.', data: null });
+    }
+  }, []);
 
-  const handleSelectGuiaFromPadron = useCallback((nroGuia) => {
-    crm.fetchGuiaCargo(nroGuia);
-    setActiveTab('cargo');
-  }, [crm]);
+  const openGuiaModal = useCallback(async (nroGuia) => {
+    setDetailModal({ open: true, type: 'guia', loading: true, error: '', data: null });
+    try {
+      const { ok, data } = await api.getGuiaCargo(nroGuia);
+      if (ok) {
+        setDetailModal({ open: true, type: 'guia', loading: false, error: '', data });
+      } else {
+        setDetailModal({ open: true, type: 'guia', loading: false, error: data?.mensaje || `Guía ${nroGuia} no encontrada.`, data: null });
+      }
+    } catch {
+      setDetailModal({ open: true, type: 'guia', loading: false, error: 'No se pudo consultar el servicio de Cargo.', data: null });
+    }
+  }, []);
 
-  const handleOpenCasoFromDashboard = useCallback((caso) => {
-    crm.setSelectedCaso(caso);
-    crm.setDeleteBlockedAlert(null);
-    setActiveTab('reclamos-sla');
-  }, [crm]);
+  const openClienteModal = useCallback(async (dni) => {
+    setDetailModal({ open: true, type: 'cliente', loading: true, error: '', data: null });
+    try {
+      const { ok, data } = await api.getCliente(dni);
+      if (ok) {
+        setDetailModal({ open: true, type: 'cliente', loading: false, error: '', data });
+      } else {
+        setDetailModal({ open: true, type: 'cliente', loading: false, error: data?.mensaje || `Cliente ${dni} no registrado.`, data: null });
+      }
+    } catch {
+      setDetailModal({ open: true, type: 'cliente', loading: false, error: 'No se pudo consultar el Padrón Único.', data: null });
+    }
+  }, []);
 
-  const handleVerClienteFromBoleto = useCallback((dni) => {
-    crm.fetchCliente(dni);
-    setActiveTab('padron');
-  }, [crm]);
+  const openCasoModal = useCallback((caso) => {
+    setDetailModal({ open: true, type: 'caso', loading: false, error: '', data: caso });
+  }, []);
 
   const handleReenviarConstancia = useCallback((boleto) => {
     showToast(
@@ -73,24 +102,24 @@ export default function App() {
     });
   }, []);
 
-  // Búsqueda global inteligente (DNI, Boleto, Guía o Caso)
+  // Búsqueda global inteligente: abre directamente el detalle en modal sin sacar al usuario de su sección
   const handleGlobalSearch = useCallback((raw) => {
     const q = raw.trim().toUpperCase();
     if (q.startsWith('BOL-')) {
-      crm.fetchBoleto(q);
-      setActiveTab('simulador-soa');
+      openBoletoModal(q);
     } else if (q.startsWith('GUIA-')) {
-      crm.fetchGuiaCargo(q);
-      setActiveTab('cargo');
+      openGuiaModal(q);
     } else if (q.startsWith('CASO-')) {
       const found = crm.casos.find(c => c.id_caso.toUpperCase() === q);
-      if (found) crm.setSelectedCaso(found);
-      setActiveTab('reclamos-sla');
+      if (found) {
+        openCasoModal(found);
+      } else {
+        setDetailModal({ open: true, type: 'caso', loading: false, error: `No se encontró el expediente ${q}.`, data: null });
+      }
     } else {
-      crm.fetchCliente(raw.trim());
-      setActiveTab('padron');
+      openClienteModal(raw.trim());
     }
-  }, [crm]);
+  }, [crm.casos, openBoletoModal, openGuiaModal, openCasoModal, openClienteModal]);
 
   return (
     <div className="min-h-screen bg-cds-surface flex font-sans text-slate-800">
@@ -124,7 +153,7 @@ export default function App() {
               casos={crm.casos}
               circuitBreaker={crm.circuitBreaker}
               onNavigate={setActiveTab}
-              onOpenCaso={handleOpenCasoFromDashboard}
+              onOpenCaso={openCasoModal}
             />
           )}
 
@@ -139,9 +168,9 @@ export default function App() {
               onOpenNewCliente={() => setClienteModal({ open: true, clienteEdit: null })}
               onOpenEditCliente={(cli) => setClienteModal({ open: true, clienteEdit: cli })}
               onRegistrarInteraccion={crm.registrarInteraccion}
-              onSelectBoleto={handleSelectBoletoFromPadron}
-              onSelectGuia={handleSelectGuiaFromPadron}
-              onOpenCaso={handleOpenCasoFromDashboard}
+              onSelectBoleto={openBoletoModal}
+              onSelectGuia={openGuiaModal}
+              onOpenCaso={openCasoModal}
               onOpenNewReclamo={() => setReclamoModal({ open: true, dni: crm.cliente?.dni || '44892103', ref: '', servicio: 'Pasajes - Cruzero Suite' })}
             />
           )}
@@ -156,7 +185,7 @@ export default function App() {
               onSelectBoleto={crm.fetchBoleto}
               onReprogramar={crm.ejecutarReprogramacion}
               onOpenXml={handleOpenXml}
-              onVerCliente={handleVerClienteFromBoleto}
+              onVerCliente={openClienteModal}
               onCrearReclamoBoleto={handleCrearReclamoDesdeBoleto}
               onReenviarConstancia={handleReenviarConstancia}
             />
@@ -216,6 +245,16 @@ export default function App() {
       </div>
 
       <ToastContainer toast={toast} onDismiss={dismissToast} />
+
+      <DetalleEntidadModal
+        open={detailModal.open}
+        type={detailModal.type}
+        loading={detailModal.loading}
+        error={detailModal.error}
+        data={detailModal.data}
+        onClose={() => setDetailModal(prev => ({ ...prev, open: false }))}
+        onOpenXml={handleOpenXml}
+      />
 
       <XmlSoapModal
         open={xmlModal.open}
