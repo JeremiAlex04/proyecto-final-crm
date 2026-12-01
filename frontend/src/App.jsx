@@ -17,12 +17,14 @@ import AuditoriaView from './components/views/AuditoriaView';
 
 import XmlSoapModal from './components/modals/XmlSoapModal';
 import NuevoReclamoModal from './components/modals/NuevoReclamoModal';
+import ClienteModal from './components/modals/ClienteModal';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [xmlModal, setXmlModal] = useState({ open: false, payload: '' });
-  const [showNewReclamo, setShowNewReclamo] = useState(false);
+  const [reclamoModal, setReclamoModal] = useState({ open: false, dni: '', ref: '', servicio: 'Pasajes - Cruzero Suite' });
+  const [clienteModal, setClienteModal] = useState({ open: false, clienteEdit: null });
 
   const { toast, showToast, dismissToast } = useToast();
   const { token, user, authenticating, loginAs, toggleRole } = useAuth(showToast);
@@ -47,6 +49,29 @@ export default function App() {
     crm.setDeleteBlockedAlert(null);
     setActiveTab('reclamos-sla');
   }, [crm]);
+
+  const handleVerClienteFromBoleto = useCallback((dni) => {
+    crm.fetchCliente(dni);
+    setActiveTab('padron');
+  }, [crm]);
+
+  const handleReenviarConstancia = useCallback((boleto) => {
+    showToast(
+      'success',
+      'Constancia e-ticket enviada',
+      `Se reenvió el boleto ${boleto.nro_boleto} (${boleto.asiento}) al pasajero ${boleto.nombre_pasajero} vía correo y BOT AVI.`
+    );
+  }, [showToast]);
+
+  const handleCrearReclamoDesdeBoleto = useCallback((boleto) => {
+    const serv = (boleto.servicio || '').includes('Plus') ? 'Pasajes - Cruzero Plus' : 'Pasajes - Cruzero Suite';
+    setReclamoModal({
+      open: true,
+      dni: boleto.dni_pasajero || '44892103',
+      ref: boleto.nro_boleto || '',
+      servicio: serv
+    });
+  }, []);
 
   // Búsqueda global inteligente (DNI, Boleto, Guía o Caso)
   const handleGlobalSearch = useCallback((raw) => {
@@ -89,7 +114,7 @@ export default function App() {
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onToggleRole={toggleRole}
           onGlobalSearch={handleGlobalSearch}
-          onOpenNewReclamo={() => setShowNewReclamo(true)}
+          onOpenNewReclamo={() => setReclamoModal({ open: true, dni: crm.cliente?.dni || '44892103', ref: '', servicio: 'Pasajes - Cruzero Suite' })}
         />
 
         <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-10 py-8">
@@ -105,13 +130,19 @@ export default function App() {
 
           {activeTab === 'padron' && (
             <Padron360View
+              clientesLista={crm.clientesLista}
+              loadingClientesLista={crm.loadingClientesLista}
               cliente={crm.cliente}
               loadingCliente={crm.loadingCliente}
+              savingInteraccion={crm.savingInteraccion}
               onSearchCliente={crm.fetchCliente}
+              onOpenNewCliente={() => setClienteModal({ open: true, clienteEdit: null })}
+              onOpenEditCliente={(cli) => setClienteModal({ open: true, clienteEdit: cli })}
+              onRegistrarInteraccion={crm.registrarInteraccion}
               onSelectBoleto={handleSelectBoletoFromPadron}
               onSelectGuia={handleSelectGuiaFromPadron}
               onOpenCaso={handleOpenCasoFromDashboard}
-              onOpenNewReclamo={() => setShowNewReclamo(true)}
+              onOpenNewReclamo={() => setReclamoModal({ open: true, dni: crm.cliente?.dni || '44892103', ref: '', servicio: 'Pasajes - Cruzero Suite' })}
             />
           )}
 
@@ -125,6 +156,9 @@ export default function App() {
               onSelectBoleto={crm.fetchBoleto}
               onReprogramar={crm.ejecutarReprogramacion}
               onOpenXml={handleOpenXml}
+              onVerCliente={handleVerClienteFromBoleto}
+              onCrearReclamoBoleto={handleCrearReclamoDesdeBoleto}
+              onReenviarConstancia={handleReenviarConstancia}
             />
           )}
 
@@ -143,18 +177,20 @@ export default function App() {
               casos={crm.casos}
               loadingCasos={crm.loadingCasos}
               selectedCaso={crm.selectedCaso}
-              slaSimulado={crm.slaSimulado}
               deleteBlockedAlert={crm.deleteBlockedAlert}
               csatStats={crm.csatStats}
               savingCsat={crm.savingCsat}
+              savingTransicion={crm.savingTransicion}
+              savingNota={crm.savingNota}
               onSelectCaso={(c) => {
                 crm.setSelectedCaso(c);
                 crm.setDeleteBlockedAlert(null);
               }}
-              onSimularSla={crm.simularAvanceSla}
+              onTransicionarCaso={crm.transicionarCaso}
+              onAgregarNotaCaso={crm.agregarNotaCaso}
               onIntentarEliminar={crm.intentarEliminarCaso}
               onRegistrarCsat={crm.registrarCsat}
-              onOpenNewReclamo={() => setShowNewReclamo(true)}
+              onOpenNewReclamo={() => setReclamoModal({ open: true, dni: crm.cliente?.dni || '44892103', ref: '', servicio: 'Pasajes - Cruzero Suite' })}
             />
           )}
 
@@ -188,10 +224,19 @@ export default function App() {
       />
 
       <NuevoReclamoModal
-        open={showNewReclamo}
-        defaultDni={crm.cliente?.dni || '44892103'}
-        onClose={() => setShowNewReclamo(false)}
+        open={reclamoModal.open}
+        defaultDni={reclamoModal.dni || crm.cliente?.dni || '44892103'}
+        defaultRef={reclamoModal.ref}
+        defaultServicio={reclamoModal.servicio}
+        onClose={() => setReclamoModal(prev => ({ ...prev, open: false }))}
         onSubmit={crm.crearReclamo}
+      />
+
+      <ClienteModal
+        open={clienteModal.open}
+        clienteEdit={clienteModal.clienteEdit}
+        onClose={() => setClienteModal({ open: false, clienteEdit: null })}
+        onSave={crm.guardarCliente}
       />
     </div>
   );

@@ -168,6 +168,31 @@ export default React.memo(function DashboardView({
             </div>
           </div>
 
+          <div className="crm-panel p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display font-semibold text-sm text-cds-dark">Actividad omnicanal</h2>
+              <span className="font-mono text-xs text-slate-500 tabular-nums">
+                {kpis.totalClientes || 6} clientes · {kpis.casosResueltos || 0} resueltos
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              {[
+                { label: 'Ventanilla', match: 'Ventanilla' },
+                { label: 'Web', match: 'Web' },
+                { label: 'Fonobús', match: 'Fonobús' },
+                { label: 'BOT AVI', match: 'BOT AVI' }
+              ].map(ch => {
+                const count = (casos || []).filter(c => (c.canal_origen || '').includes(ch.match)).length;
+                return (
+                  <div key={ch.label} className="px-3 py-2 rounded-lg bg-cds-surface border border-cds-border/70 flex items-center justify-between">
+                    <span className="text-slate-600 font-medium">{ch.label}</span>
+                    <span className="font-mono font-bold text-cds-dark tabular-nums">{count}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="grid grid-cols-3 gap-3">
             <button
               onClick={() => onNavigate('padron')}

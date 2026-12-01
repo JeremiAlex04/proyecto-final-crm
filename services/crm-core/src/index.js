@@ -274,9 +274,37 @@ let bitacoraAuditoria = [
   { id: 1, timestamp: new Date(Date.now() - 1000 * 3600 * 72).toISOString(), usuario: 'supervisor', accion: 'SISTEMA_INICIALIZADO', detalle: 'Línea base de plataforma CRM Omnicanal operativa con persistencia inmutable.' }
 ];
 
+let interaccionesDB = [
+  { id: 'INT-1001', dni: '44892103', fecha: new Date(Date.now() - 1000 * 3600 * 2).toISOString(), canal: 'BOT AVI WhatsApp', tipo: 'Consulta', usuario: 'agente', resumen: 'Pasajero confirmó horario de embarque en Terminal Javier Prado para boleto BOL-2026-001.' },
+  { id: 'INT-1002', dni: '44892103', fecha: new Date(Date.now() - 1000 * 3600 * 26).toISOString(), canal: 'Call Center Fonobús', tipo: 'Seguimiento', usuario: 'agente', resumen: 'Se brindó estado de investigación del expediente CASO-2026-0002 sobre equipaje en Arequipa.' },
+  { id: 'INT-1003', dni: '72109845', fecha: new Date(Date.now() - 1000 * 3600 * 5).toISOString(), canal: 'Call Center Fonobús', tipo: 'Seguimiento', usuario: 'supervisor', resumen: 'Contacto prioritario por retraso de guía refrigerada GUIA-2026-8802 hacia Cusco.' },
+  { id: 'INT-1004', dni: '41283950', fecha: new Date(Date.now() - 1000 * 3600 * 12).toISOString(), canal: 'Ventanilla Terminal', tipo: 'Solicitud', usuario: 'agente', resumen: 'Actualización de correo corporativo y emisión de constancia de viaje Cruzero Suite.' },
+  { id: 'INT-1005', dni: '70549122', fecha: new Date(Date.now() - 1000 * 3600 * 6).toISOString(), canal: 'Correo / Web', tipo: 'Consulta', usuario: 'agente', resumen: 'Cliente corporativo solicitó constancia digital firmada de entrega para GUIA-2026-8804.' }
+];
+
+function asegurarEstructuraCasos() {
+  casosDB = casosDB.map(c => ({
+    ...c,
+    notas: Array.isArray(c.notas) ? c.notas : [
+      {
+        id: `NOTA-INIT-${c.id_caso}`,
+        timestamp: c.fecha_registro || new Date().toISOString(),
+        usuario: 'sistema',
+        tipo: 'sistema',
+        canal_notificacion: null,
+        texto: `Expediente radicado vía ${c.canal_origen || 'Plataforma Omnicanal'} y asignado inicialmente a ${c.area_asignada || 'Mesa de Ayuda'}.`
+      }
+    ]
+  }));
+}
+
 function guardarPersistencia() {
   try {
-    fs.writeFileSync(DATA_FILE, JSON.stringify({ casosDB, bitacoraAuditoria }, null, 2), 'utf8');
+    fs.writeFileSync(
+      DATA_FILE,
+      JSON.stringify({ clientesDB, casosDB, interaccionesDB, bitacoraAuditoria }, null, 2),
+      'utf8'
+    );
   } catch (err) {
     console.error('[CRM-CORE] Error guardando persistencia local:', err.message);
   }
@@ -286,13 +314,20 @@ function guardarPersistencia() {
 if (fs.existsSync(DATA_FILE)) {
   try {
     const saved = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    if (saved.clientesDB && typeof saved.clientesDB === 'object' && Object.keys(saved.clientesDB).length > 0) {
+      Object.assign(clientesDB, saved.clientesDB);
+    }
     if (Array.isArray(saved.casosDB) && saved.casosDB.length > 0) casosDB = saved.casosDB;
+    if (Array.isArray(saved.interaccionesDB) && saved.interaccionesDB.length > 0) interaccionesDB = saved.interaccionesDB;
     if (Array.isArray(saved.bitacoraAuditoria) && saved.bitacoraAuditoria.length > 0) bitacoraAuditoria = saved.bitacoraAuditoria;
-    console.log(`[CRM-CORE] Persistencia cargada desde disco (${casosDB.length} casos, ${bitacoraAuditoria.length} eventos de auditoría).`);
+    asegurarEstructuraCasos();
+    console.log(`[CRM-CORE] Persistencia cargada desde disco (${Object.keys(clientesDB).length} clientes, ${casosDB.length} casos, ${bitacoraAuditoria.length} eventos de auditoría).`);
   } catch (err) {
+    asegurarEstructuraCasos();
     console.warn('[CRM-CORE] No se pudo leer persistencia previa, usando datos iniciales.');
   }
 } else {
+  asegurarEstructuraCasos();
   guardarPersistencia();
 }
 
@@ -374,11 +409,33 @@ const swaggerDocument = {
         responses: { 200: { description: 'Token JWT generado con éxito' }, 401: { description: 'Credenciales inválidas' } }
       }
     },
+    '/api/v1/clientes': {
+      get: { summary: 'Listar directorio de clientes del Padrón Único 360°', responses: { 200: { description: 'Listado de clientes' } } },
+      post: {
+        summary: 'Registrar nuevo cliente en el Padrón Único 360° (Ley N° 29733)',
+        security: [{ bearerAuth: [] }],
+        responses: { 201: { description: 'Cliente creado' }, 409: { description: 'DNI ya registrado' } }
+      }
+    },
     '/api/v1/clientes/{dni}': {
       get: {
         summary: 'Consultar Ficha Golden Record 360° de Cliente',
         parameters: [{ name: 'dni', in: 'path', required: true, schema: { type: 'string', example: '44892103' } }],
-        responses: { 200: { description: 'Datos consolidados del cliente, viajes, encomiendas y reclamos' } }
+        responses: { 200: { description: 'Datos consolidados del cliente, viajes, encomiendas, interacciones y reclamos' } }
+      },
+      put: {
+        summary: 'Actualizar datos de contacto, segmento y consentimiento LPDP del cliente',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'dni', in: 'path', required: true, schema: { type: 'string', example: '44892103' } }],
+        responses: { 200: { description: 'Cliente actualizado' }, 404: { description: 'Cliente no encontrado' } }
+      }
+    },
+    '/api/v1/clientes/{dni}/interacciones': {
+      post: {
+        summary: 'Registrar nueva interacción omnicanal en la línea de tiempo 360° del cliente',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'dni', in: 'path', required: true, schema: { type: 'string', example: '44892103' } }],
+        responses: { 201: { description: 'Interacción registrada' }, 400: { description: 'Bloqueo PCI-DSS RN-07' } }
       }
     },
     '/api/v1/casos': {
@@ -391,10 +448,18 @@ const swaggerDocument = {
     },
     '/api/v1/casos/{id}/transicionar': {
       put: {
-        summary: 'Actualizar estado o derivar caso a área resolutora',
+        summary: 'Actualizar estado o derivar caso a área resolutora (RF-08)',
         security: [{ bearerAuth: [] }],
         parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', example: 'CASO-2026-0001' } }],
         responses: { 200: { description: 'Estado actualizado' } }
+      }
+    },
+    '/api/v1/casos/{id}/notas': {
+      post: {
+        summary: 'Agregar nota interna o enviar respuesta/notificación al cliente (RF-09, RN-07)',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', example: 'CASO-2026-0001' } }],
+        responses: { 201: { description: 'Nota o respuesta registrada' }, 400: { description: 'Bloqueo PCI-DSS RN-07' } }
       }
     },
     '/api/v1/casos/{id}': {
@@ -471,6 +536,172 @@ app.post('/api/v1/auth/login', (req, res) => {
   });
 });
 
+// 3A. Directorio completo de Clientes (Padrón Único 360°)
+app.get('/api/v1/clientes', (req, res) => {
+  const q = (req.query.q || '').trim().toLowerCase();
+  const segmento = (req.query.segmento || '').trim();
+
+  let lista = Object.values(clientesDB).map(c => ({
+    ...c,
+    total_casos: casosDB.filter(cs => cs.documento_cliente === c.dni).length,
+    total_interacciones: interaccionesDB.filter(i => i.dni === c.dni).length
+  }));
+
+  if (q) {
+    lista = lista.filter(c =>
+      c.dni.toLowerCase().includes(q) ||
+      c.nombre_completo.toLowerCase().includes(q) ||
+      (c.email || '').toLowerCase().includes(q) ||
+      (c.telefono || '').includes(q)
+    );
+  }
+  if (segmento && segmento !== 'TODOS') {
+    lista = lista.filter(c => (c.segmento || '').includes(segmento));
+  }
+
+  return res.json({ total: lista.length, clientes: lista });
+});
+
+// 3B. Registrar Nuevo Cliente en Padrón Único 360° (Requiere JWT)
+app.post('/api/v1/clientes', verificarToken, (req, res) => {
+  const { dni, nombres, apellidos, email, telefono, direccion, segmento, consentimiento_lpdp } = req.body || {};
+  const cleanDni = String(dni || '').trim();
+
+  if (!cleanDni || !nombres || !apellidos) {
+    return res.status(400).json({
+      error: 'CAMPOS_OBLIGATORIOS_FALTANTES',
+      mensaje: 'DNI/RUC, nombres y apellidos son obligatorios para crear el cliente.'
+    });
+  }
+
+  if (clientesDB[cleanDni]) {
+    return res.status(409).json({
+      error: 'CLIENTE_DUPLICADO',
+      mensaje: `Ya existe un cliente registrado en el Padrón Único con el documento ${cleanDni}.`
+    });
+  }
+
+  const nuevoCliente = {
+    dni: cleanDni,
+    nombres: String(nombres).trim(),
+    apellidos: String(apellidos).trim(),
+    nombre_completo: `${String(nombres).trim()} ${String(apellidos).trim()}`,
+    email: String(email || '').trim() || 'sin-correo@cruzdelsur.pe',
+    telefono: String(telefono || '').trim() || '900000000',
+    direccion: String(direccion || '').trim() || 'Lima, Perú',
+    segmento: segmento || 'Cliente Estándar',
+    consentimiento_lpdp: Boolean(consentimiento_lpdp),
+    total_viajes_ano: 0,
+    total_guias_ano: 0,
+    boletos_asociados: [],
+    guias_asociadas: []
+  };
+
+  clientesDB[cleanDni] = nuevoCliente;
+  interaccionesDB.unshift({
+    id: `INT-${1000 + interaccionesDB.length + 1}`,
+    dni: cleanDni,
+    fecha: new Date().toISOString(),
+    canal: req.user.canal || 'Plataforma Omnicanal',
+    tipo: 'Alta de Cliente',
+    usuario: req.user.username,
+    resumen: `Cliente incorporado al Padrón Único 360° (Consentimiento LPDP Ley 29733: ${nuevoCliente.consentimiento_lpdp ? 'Autorizado' : 'No autorizado'}).`
+  });
+
+  registrarAuditoria(
+    req.user.username,
+    'CREACION_CLIENTE',
+    `Alta en Padrón 360° de ${nuevoCliente.nombre_completo} (DNI ${cleanDni}, Segmento: ${nuevoCliente.segmento}).`
+  );
+
+  return res.status(201).json({
+    mensaje: `Cliente ${nuevoCliente.nombre_completo} registrado exitosamente en el Padrón Único.`,
+    cliente: {
+      ...nuevoCliente,
+      historial_casos: [],
+      interacciones: interaccionesDB.filter(i => i.dni === cleanDni)
+    }
+  });
+});
+
+// 3C. Actualizar Perfil de Cliente y Consentimiento LPDP (Requiere JWT)
+app.put('/api/v1/clientes/:dni', verificarToken, (req, res) => {
+  const { dni } = req.params;
+  const cliente = clientesDB[dni];
+  if (!cliente) {
+    return res.status(404).json({ error: 'CLIENTE_NO_REGISTRADO', mensaje: `No existe cliente con documento ${dni}.` });
+  }
+
+  const { nombres, apellidos, email, telefono, direccion, segmento, consentimiento_lpdp } = req.body || {};
+  if (nombres) cliente.nombres = String(nombres).trim();
+  if (apellidos) cliente.apellidos = String(apellidos).trim();
+  cliente.nombre_completo = `${cliente.nombres} ${cliente.apellidos}`;
+  if (email !== undefined) cliente.email = String(email).trim();
+  if (telefono !== undefined) cliente.telefono = String(telefono).trim();
+  if (direccion !== undefined) cliente.direccion = String(direccion).trim();
+  if (segmento) cliente.segmento = segmento;
+  if (consentimiento_lpdp !== undefined) cliente.consentimiento_lpdp = Boolean(consentimiento_lpdp);
+
+  registrarAuditoria(
+    req.user.username,
+    'ACTUALIZACION_CLIENTE',
+    `Actualización de ficha 360° para DNI ${dni} (LPDP: ${cliente.consentimiento_lpdp ? 'Autorizado' : 'Revocado'}, Segmento: ${cliente.segmento}).`
+  );
+
+  return res.json({
+    mensaje: `Datos del cliente ${cliente.nombre_completo} actualizados correctamente.`,
+    cliente: {
+      ...cliente,
+      historial_casos: casosDB.filter(c => c.documento_cliente === dni),
+      interacciones: interaccionesDB.filter(i => i.dni === dni)
+    }
+  });
+});
+
+// 3D. Registrar Interacción Omnicanal en la Línea de Tiempo 360° (Requiere JWT + RN-07)
+app.post('/api/v1/clientes/:dni/interacciones', verificarToken, (req, res) => {
+  const { dni } = req.params;
+  const cliente = clientesDB[dni];
+  if (!cliente) {
+    return res.status(404).json({ error: 'CLIENTE_NO_REGISTRADO', mensaje: `No existe cliente con documento ${dni}.` });
+  }
+
+  const { canal, tipo, resumen } = req.body || {};
+  if (!resumen || !String(resumen).trim()) {
+    return res.status(400).json({ error: 'RESUMEN_REQUERIDO', mensaje: 'Debe ingresar el resumen de la interacción.' });
+  }
+
+  const regexTarjeta = /\b(?:\d[ -]*?){13,16}\b/;
+  if (regexTarjeta.test(resumen)) {
+    return res.status(400).json({
+      error: 'BLOQUEO_SEGURIDAD_RN07',
+      mensaje: 'Rechazado por política PCI-DSS (RN-07): No se permite registrar números de tarjeta financiera en interacciones.'
+    });
+  }
+
+  const nuevaInteraccion = {
+    id: `INT-${1000 + interaccionesDB.length + 1}`,
+    dni,
+    fecha: new Date().toISOString(),
+    canal: canal || 'Ventanilla Terminal',
+    tipo: tipo || 'Consulta',
+    usuario: req.user.username,
+    resumen: String(resumen).trim()
+  };
+
+  interaccionesDB.unshift(nuevaInteraccion);
+  registrarAuditoria(
+    req.user.username,
+    'REGISTRO_INTERACCION',
+    `Interacción ${nuevaInteraccion.tipo} (${nuevaInteraccion.canal}) registrada para DNI ${dni}.`
+  );
+
+  return res.status(201).json({
+    mensaje: 'Interacción omnicanal registrada en la ficha 360°.',
+    interaccion: nuevaInteraccion
+  });
+});
+
 // 3. Padrón Único 360° (Golden Record)
 app.get('/api/v1/clientes/:dni', (req, res) => {
   const { dni } = req.params;
@@ -483,14 +714,16 @@ app.get('/api/v1/clientes/:dni', (req, res) => {
     });
   }
 
-  // Filtrar reclamos asociados al cliente
+  // Filtrar reclamos e interacciones asociados al cliente
   const reclamosCliente = casosDB.filter(c => c.documento_cliente === dni);
+  const interaccionesCliente = interaccionesDB.filter(i => i.dni === dni);
 
   registrarAuditoria(req.query.user || 'agente', 'CONSULTA_360', `Consulta de Ficha Única 360° para DNI ${dni}.`);
 
   return res.json({
     ...cliente,
-    historial_casos: reclamosCliente
+    historial_casos: reclamosCliente,
+    interacciones: interaccionesCliente
   });
 });
 
@@ -541,13 +774,23 @@ app.post('/api/v1/casos', verificarToken, (req, res) => {
     servicio_relacionado: servicio_relacionado || 'Pasajes',
     referencia_doc: referencia_doc || 'S/N',
     detalle_original,
-    area_asignada: 'Mesa de Ayuda y Triaje',
+    area_asignada: req.body.area_asignada || 'Mesa de Ayuda y Triaje',
     estado: 'Registrado',
     fecha_registro: new Date().toISOString(),
     plazo_dias_habiles: 15, // RN-01: 15 días hábiles legales
     dias_habiles_transcurridos: 0.0,
     semaforo: 'VERDE',
-    es_inmutable: true // RN-05
+    es_inmutable: true, // RN-05
+    notas: [
+      {
+        id: `NOTA-INIT-${nuevoId}`,
+        timestamp: new Date().toISOString(),
+        usuario: req.user.username,
+        tipo: 'sistema',
+        canal_notificacion: null,
+        texto: `Expediente radicado vía ${canal_origen || 'Consola Web Omnicanal'} y asignado a ${req.body.area_asignada || 'Mesa de Ayuda y Triaje'}.`
+      }
+    ]
   };
 
   casosDB.unshift(nuevoCaso);
@@ -564,7 +807,7 @@ app.post('/api/v1/casos', verificarToken, (req, res) => {
   });
 });
 
-// 6. Transición de Estado de Caso (Requiere JWT)
+// 6. Transición de Estado y Derivación a Área Resolutora (RF-08, Requiere JWT)
 app.put('/api/v1/casos/:id/transicionar', verificarToken, (req, res) => {
   const { id } = req.params;
   const { nuevo_estado, area_asignada, comentario } = req.body || {};
@@ -572,18 +815,83 @@ app.put('/api/v1/casos/:id/transicionar', verificarToken, (req, res) => {
   const caso = casosDB.find(c => c.id_caso === id);
   if (!caso) return res.status(404).json({ error: 'CASO_NO_ENCONTRADO' });
 
-  caso.estado = nuevo_estado || caso.estado;
+  const estadoAnterior = caso.estado;
+  const areaAnterior = caso.area_asignada;
+
+  if (nuevo_estado) caso.estado = nuevo_estado;
   if (area_asignada) caso.area_asignada = area_asignada;
   if (comentario) caso.ultimo_comentario = comentario;
+
+  if (!Array.isArray(caso.notas)) caso.notas = [];
+  caso.notas.unshift({
+    id: `NOTA-${Date.now()}`,
+    timestamp: new Date().toISOString(),
+    usuario: req.user.username,
+    tipo: 'sistema',
+    canal_notificacion: null,
+    texto: `Gestión actualizada: Estado '${estadoAnterior}' → '${caso.estado}' · Área: '${areaAnterior}' → '${caso.area_asignada}'${comentario ? ` · Obs.: ${comentario}` : ''}.`
+  });
 
   registrarAuditoria(
     req.user.username,
     'TRANSICION_ESTADO',
-    `Caso ${id} cambió a estado '${caso.estado}' asignado a '${caso.area_asignada}' (Rol: ${req.user.rol}).`
+    `Caso ${id} cambió a estado '${caso.estado}' derivado a '${caso.area_asignada}' (Rol: ${req.user.rol}).`
   );
 
   return res.json({
-    mensaje: `Caso ${id} actualizado a '${caso.estado}'.`,
+    mensaje: `Caso ${id} actualizado a '${caso.estado}' (${caso.area_asignada}).`,
+    caso
+  });
+});
+
+// 6B. Registrar Nota Interna o Respuesta/Notificación al Cliente en Expediente (RF-09 + RN-07)
+app.post('/api/v1/casos/:id/notas', verificarToken, (req, res) => {
+  const { id } = req.params;
+  const { texto, tipo, canal_notificacion } = req.body || {};
+
+  const caso = casosDB.find(c => c.id_caso === id);
+  if (!caso) return res.status(404).json({ error: 'CASO_NO_ENCONTRADO', mensaje: `No existe el caso ${id}.` });
+
+  if (!texto || !String(texto).trim()) {
+    return res.status(400).json({ error: 'TEXTO_REQUERIDO', mensaje: 'Debe escribir el contenido de la nota o respuesta.' });
+  }
+
+  const regexTarjeta = /\b(?:\d[ -]*?){13,16}\b/;
+  if (regexTarjeta.test(texto)) {
+    return res.status(400).json({
+      error: 'BLOQUEO_SEGURIDAD_RN07',
+      mensaje: 'Rechazado por política PCI-DSS (RN-07): No se permite registrar números de tarjeta financiera en notas ni respuestas.'
+    });
+  }
+
+  const tipoNormalizado = tipo === 'respuesta_cliente' ? 'respuesta_cliente' : 'nota_interna';
+  const canal = tipoNormalizado === 'respuesta_cliente' ? (canal_notificacion || 'Correo electrónico') : null;
+
+  if (!Array.isArray(caso.notas)) caso.notas = [];
+  const nuevaNota = {
+    id: `NOTA-${Date.now()}`,
+    timestamp: new Date().toISOString(),
+    usuario: req.user.username,
+    tipo: tipoNormalizado,
+    canal_notificacion: canal,
+    texto: String(texto).trim()
+  };
+
+  caso.notas.unshift(nuevaNota);
+
+  registrarAuditoria(
+    req.user.username,
+    tipoNormalizado === 'respuesta_cliente' ? 'NOTIFICACION_CLIENTE' : 'NOTA_GESTION_CASO',
+    tipoNormalizado === 'respuesta_cliente'
+      ? `Respuesta enviada al cliente vía ${canal} en expediente ${id}.`
+      : `Nota interna registrada en expediente ${id} por ${req.user.username}.`
+  );
+
+  return res.status(201).json({
+    mensaje: tipoNormalizado === 'respuesta_cliente'
+      ? `Respuesta registrada y notificada al cliente vía ${canal}.`
+      : 'Nota interna agregada al historial del expediente.',
+    nota: nuevaNota,
     caso
   });
 });

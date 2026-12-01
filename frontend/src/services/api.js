@@ -59,8 +59,32 @@ export const api = {
       body: JSON.stringify({ username, password })
     }, [500, 800]),
 
+  getClientes: (q = '') =>
+    request(`${ENDPOINTS.CRM_CORE}/api/v1/clientes${q ? `?q=${encodeURIComponent(q)}` : ''}`, {}, [350, 600]),
+
   getCliente: (dni) =>
-    request(`${ENDPOINTS.CRM_CORE}/api/v1/clientes/${dni}`, {}, [550, 850]),
+    request(`${ENDPOINTS.CRM_CORE}/api/v1/clientes/${dni}`, {}, [450, 750]),
+
+  createCliente: (payload, token) =>
+    request(`${ENDPOINTS.CRM_CORE}/api/v1/clientes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
+      body: JSON.stringify(payload)
+    }, [650, 950]),
+
+  updateCliente: (dni, payload, token) =>
+    request(`${ENDPOINTS.CRM_CORE}/api/v1/clientes/${dni}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
+      body: JSON.stringify(payload)
+    }, [600, 900]),
+
+  addInteraccionCliente: (dni, payload, token) =>
+    request(`${ENDPOINTS.CRM_CORE}/api/v1/clientes/${dni}/interacciones`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
+      body: JSON.stringify(payload)
+    }, [550, 850]),
 
   getCasos: () =>
     request(`${ENDPOINTS.CRM_CORE}/api/v1/casos`, {}, [450, 750]),
@@ -70,7 +94,21 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
       body: JSON.stringify(payload)
-    }, [900, 1250]),
+    }, [800, 1150]),
+
+  transicionarCaso: (id, payload, token) =>
+    request(`${ENDPOINTS.CRM_CORE}/api/v1/casos/${id}/transicionar`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
+      body: JSON.stringify(payload)
+    }, [650, 950]),
+
+  addNotaCaso: (id, payload, token) =>
+    request(`${ENDPOINTS.CRM_CORE}/api/v1/casos/${id}/notas`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
+      body: JSON.stringify(payload)
+    }, [650, 950]),
 
   deleteCaso: (id, token) =>
     request(`${ENDPOINTS.CRM_CORE}/api/v1/casos/${id}`, {

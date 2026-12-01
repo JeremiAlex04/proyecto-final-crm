@@ -9,9 +9,12 @@ export function useCrmData({ token, user, showToast }) {
     legacySoap: 'ONLINE'
   });
 
-  // Padrón 360° + Cargo independiente
+  // Padrón 360° (Directorio + Ficha + Interacciones) + Cargo independiente
+  const [clientesLista, setClientesLista] = useState([]);
+  const [loadingClientesLista, setLoadingClientesLista] = useState(false);
   const [cliente, setCliente] = useState(null);
   const [loadingCliente, setLoadingCliente] = useState(false);
+  const [savingInteraccion, setSavingInteraccion] = useState(false);
   const [selectedGuia, setSelectedGuia] = useState('GUIA-2026-8801');
   const [guiaInfo, setGuiaInfo] = useState(null);
   const [loadingGuia, setLoadingGuia] = useState(false);
@@ -23,10 +26,12 @@ export function useCrmData({ token, user, showToast }) {
   const [processingReprog, setProcessingReprog] = useState(false);
   const [reprogResult, setReprogResult] = useState(null);
 
-  // Reclamos, SLA & CSAT
+  // Reclamos, Gestión de Ciclo de Vida, Notas, SLA & CSAT
   const [casos, setCasos] = useState([]);
   const [loadingCasos, setLoadingCasos] = useState(false);
   const [selectedCaso, setSelectedCaso] = useState(null);
+  const [savingTransicion, setSavingTransicion] = useState(false);
+  const [savingNota, setSavingNota] = useState(false);
   const [slaSimulado, setSlaSimulado] = useState(null);
   const [deleteBlockedAlert, setDeleteBlockedAlert] = useState(null);
   const [csatStats, setCsatStats] = useState({ promedio: 4.6, total: 5 });
@@ -50,6 +55,18 @@ export function useCrmData({ token, user, showToast }) {
     setHealth(status);
   }, []);
 
+  const fetchClientesLista = useCallback(async (q = '') => {
+    setLoadingClientesLista(true);
+    try {
+      const { ok, data } = await api.getClientes(q);
+      if (ok) {
+        setClientesLista(data.clientes || []);
+      }
+    } catch {} finally {
+      setLoadingClientesLista(false);
+    }
+  }, []);
+
   const fetchCliente = useCallback(async (dni) => {
     setLoadingCliente(true);
     try {
@@ -65,6 +82,43 @@ export function useCrmData({ token, user, showToast }) {
       setLoadingCliente(false);
     }
   }, [showToast]);
+
+  const guardarCliente = useCallback(async (form, isEdit) => {
+    try {
+      const res = isEdit
+        ? await api.updateCliente(form.dni, form, token)
+        : await api.createCliente(form, token);
+      if (res.ok) {
+        setCliente(res.data.cliente);
+        fetchClientesLista();
+        showToast('success', isEdit ? 'Perfil actualizado' : 'Cliente registrado', res.data.mensaje);
+        return { ok: true };
+      }
+      return { ok: false, error: res.data?.mensaje || 'No se pudo guardar el cliente.' };
+    } catch {
+      return { ok: false, error: 'Error de conexión con CRM Core.' };
+    }
+  }, [token, fetchClientesLista, showToast]);
+
+  const registrarInteraccion = useCallback(async (dni, payload) => {
+    setSavingInteraccion(true);
+    try {
+      const { ok, data } = await api.addInteraccionCliente(dni, payload, token);
+      if (ok) {
+        showToast('success', 'Interacción registrada', `${payload.tipo} vía ${payload.canal} agregada a la ficha 360°.`);
+        await fetchCliente(dni);
+        fetchClientesLista();
+        return { ok: true };
+      }
+      showToast('error', 'Operación rechazada', data?.mensaje || 'No se pudo registrar la interacción.');
+      return { ok: false, error: data?.mensaje };
+    } catch {
+      showToast('error', 'Error de conexión', 'No se pudo registrar la interacción.');
+      return { ok: false };
+    } finally {
+      setSavingInteraccion(false);
+    }
+  }, [token, fetchCliente, fetchClientesLista, showToast]);
 
   const fetchBoleto = useCallback(async (nro) => {
     setSelectedBoleto(nro);
@@ -157,17 +211,21 @@ export function useCrmData({ token, user, showToast }) {
     }
   }, [token]);
 
-  const ejecutarReprogramacion = useCallback(async (nuevoAsiento) => {
+  const ejecutarReprogramacion = useCallback(async (arg) => {
+    const opts = typeof arg === 'string'
+      ? { nuevoAsiento: arg, nuevaFechaSalida: undefined, motivo: 'Solicitud omnicanal CRM Cruz del Sur' }
+      : arg;
     setProcessingReprog(true);
     try {
       const { ok, data } = await api.reprogramarBoleto(selectedBoleto, {
-        nuevo_asiento: nuevoAsiento,
-        motivo: 'Solicitud omnicanal CRM Cruz del Sur'
+        nuevo_asiento: opts.nuevoAsiento,
+        nueva_fecha_salida: opts.nuevaFechaSalida,
+        motivo: opts.motivo || 'Solicitud omnicanal CRM Cruz del Sur'
       });
       setReprogResult(data);
       fetchCircuitBreaker();
       if (ok) {
-        showToast('success', 'Reprogramación confirmada', `Boleto ${selectedBoleto} actualizado al asiento ${nuevoAsiento}.`);
+        showToast('success', 'Reprogramación confirmada', `Boleto ${selectedBoleto} actualizado al asiento ${opts.nuevoAsiento}.`);
         fetchBoleto(selectedBoleto);
       } else {
         showToast('error', 'Reprogramación no permitida', data.mensaje || 'Requiere al menos 24 horas de anticipación.');
@@ -183,17 +241,64 @@ export function useCrmData({ token, user, showToast }) {
     const { ok, data } = await api.createCaso({
       documento_cliente: form.documento,
       tipo_caso: form.tipo,
+      canal_origen: form.canal || user.canal,
       servicio_relacionado: form.servicio,
+      referencia_doc: form.referencia || 'S/N',
       detalle_original: form.detalle
     }, token);
 
     if (ok) {
-      showToast('success', 'Reclamo registrado', `Expediente ${data.caso?.id_caso} creado con plazo legal de 15 días hábiles.`);
+      showToast('success', 'Caso registrado', `Expediente ${data.caso?.id_caso} creado con plazo legal de 15 días hábiles.`);
       fetchCasos();
+      if (cliente?.dni === form.documento) fetchCliente(form.documento);
       return { ok: true };
     }
     return { ok: false, error: data.mensaje || 'No se pudo registrar el reclamo.' };
-  }, [token, fetchCasos, showToast]);
+  }, [token, user.canal, cliente?.dni, fetchCasos, fetchCliente, showToast]);
+
+  const transicionarCaso = useCallback(async (idCaso, payload) => {
+    setSavingTransicion(true);
+    try {
+      const { ok, data } = await api.transicionarCaso(idCaso, payload, token);
+      if (ok) {
+        setCasos(prev => prev.map(c => c.id_caso === idCaso ? data.caso : c));
+        setSelectedCaso(data.caso);
+        showToast('success', 'Gestión actualizada', data.mensaje);
+        return { ok: true };
+      }
+      showToast('error', 'Error al actualizar', data?.mensaje || 'No se pudo actualizar el estado del caso.');
+      return { ok: false };
+    } catch {
+      showToast('error', 'Error de conexión', 'No se pudo actualizar el caso.');
+      return { ok: false };
+    } finally {
+      setSavingTransicion(false);
+    }
+  }, [token, showToast]);
+
+  const agregarNotaCaso = useCallback(async (idCaso, payload) => {
+    setSavingNota(true);
+    try {
+      const { ok, data } = await api.addNotaCaso(idCaso, payload, token);
+      if (ok) {
+        setCasos(prev => prev.map(c => c.id_caso === idCaso ? data.caso : c));
+        setSelectedCaso(data.caso);
+        showToast(
+          'success',
+          payload.tipo === 'respuesta_cliente' ? 'Cliente notificado' : 'Nota registrada',
+          data.mensaje
+        );
+        return { ok: true };
+      }
+      showToast('error', 'Contenido rechazado', data?.mensaje || 'No se pudo guardar la nota.');
+      return { ok: false, error: data?.mensaje };
+    } catch {
+      showToast('error', 'Error de conexión', 'No se pudo registrar la nota.');
+      return { ok: false };
+    } finally {
+      setSavingNota(false);
+    }
+  }, [token, showToast]);
 
   const intentarEliminarCaso = useCallback(async (idCaso) => {
     try {
@@ -259,6 +364,7 @@ export function useCrmData({ token, user, showToast }) {
   // Carga inicial y polling de salud cada 20s
   useEffect(() => {
     refreshHealth();
+    fetchClientesLista();
     fetchCliente('44892103');
     fetchBoleto('BOL-2026-001');
     fetchGuiaCargo('GUIA-2026-8801', true);
@@ -267,7 +373,7 @@ export function useCrmData({ token, user, showToast }) {
     fetchCircuitBreaker();
     const interval = setInterval(refreshHealth, 20000);
     return () => clearInterval(interval);
-  }, [refreshHealth, fetchCliente, fetchBoleto, fetchGuiaCargo, fetchCasos, fetchCsat, fetchCircuitBreaker]);
+  }, [refreshHealth, fetchClientesLista, fetchCliente, fetchBoleto, fetchGuiaCargo, fetchCasos, fetchCsat, fetchCircuitBreaker]);
 
   // Sincronizar auditoría solo si el usuario tiene rol Supervisor (evita 403 innecesario en consola)
   useEffect(() => {
@@ -285,22 +391,32 @@ export function useCrmData({ token, user, showToast }) {
     const verdes = casos.filter(c => c.semaforo === 'VERDE').length;
     const ambar = casos.filter(c => c.semaforo === 'AMBAR').length;
     const rojos = casos.filter(c => c.semaforo === 'ROJO').length;
+    const resueltos = casos.filter(c => c.estado === 'Resuelto' || c.estado === 'Cerrado').length;
     return {
+      totalClientes: clientesLista.length || 6,
       totalCasos: casos.length,
+      casosResueltos: resueltos,
+      casosActivos: Math.max(0, casos.length - resueltos),
       verdes,
       ambar,
       rojos,
       csatPromedio: csatStats.promedio,
       csatTotal: csatStats.total
     };
-  }, [casos, csatStats]);
+  }, [casos, csatStats, clientesLista.length]);
 
   return {
     health,
     kpis,
+    clientesLista,
+    loadingClientesLista,
+    fetchClientesLista,
     cliente,
     loadingCliente,
     fetchCliente,
+    guardarCliente,
+    savingInteraccion,
+    registrarInteraccion,
     selectedGuia,
     guiaInfo,
     loadingGuia,
@@ -316,6 +432,10 @@ export function useCrmData({ token, user, showToast }) {
     loadingCasos,
     selectedCaso,
     setSelectedCaso,
+    savingTransicion,
+    transicionarCaso,
+    savingNota,
+    agregarNotaCaso,
     slaSimulado,
     simularAvanceSla,
     deleteBlockedAlert,
