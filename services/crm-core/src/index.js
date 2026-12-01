@@ -7,7 +7,47 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 4001;
-const JWT_SECRET = process.env.JWT_SECRET || 'CruzDelSur_Secret_Key_2026';
+
+// Ejecución local: carga el .env de la raíz del repo si existe (en Docker lo pasa docker-compose)
+try { process.loadEnvFile(path.resolve(__dirname, '../../../.env')); } catch (err) {}
+
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  console.error('[CRM-CORE] FATAL: la variable de entorno JWT_SECRET no está definida. Copia .env.example como .env en la raíz del repo y define un secreto. El servicio no arrancará sin ella.');
+  process.exit(1);
+}
+
+// RN-07: detecta números de tarjeta (13 a 16 dígitos, admite espacios, guiones o puntos) que pasan el algoritmo de Luhn
+function pasaLuhn(digitos) {
+  let suma = 0;
+  let doble = false;
+  for (let i = digitos.length - 1; i >= 0; i--) {
+    let n = Number(digitos[i]);
+    if (doble) {
+      n *= 2;
+      if (n > 9) n -= 9;
+    }
+    suma += n;
+    doble = !doble;
+  }
+  return suma % 10 === 0;
+}
+
+function contieneTarjeta(texto) {
+  const corridas = String(texto || '').match(/\d+(?:[ .-]+\d+)*/g) || [];
+  for (const corrida of corridas) {
+    const grupos = corrida.split(/[ .-]+/);
+    for (let i = 0; i < grupos.length; i++) {
+      let digitos = '';
+      for (let j = i; j < grupos.length; j++) {
+        digitos += grupos[j];
+        if (digitos.length > 16) break;
+        if (digitos.length >= 13 && pasaLuhn(digitos)) return true;
+      }
+    }
+  }
+  return false;
+}
 
 app.use(cors());
 app.use(express.json());
@@ -355,8 +395,17 @@ function verificarToken(req, res, next) {
     req.user = decoded;
     next();
   } catch (err) {
-    return res.status(403).json({ error: 'TOKEN_INVALIDO', mensaje: 'Token expirado o no autorizado.' });
+    return res.status(401).json({ error: 'TOKEN_INVALIDO', mensaje: 'Token expirado o no autorizado.' });
   }
+}
+
+// Para rutas de lectura públicas: si llega un token válido, identifica al usuario en req.user
+function tokenOpcional(req, res, next) {
+  const token = (req.headers['authorization'] || '').split(' ')[1];
+  if (token) {
+    try { req.user = jwt.verify(token, JWT_SECRET); } catch (err) {}
+  }
+  next();
 }
 
 function requerirRol(rol) {
@@ -497,11 +546,7 @@ app.get('/', (req, res) => {
     estado: 'ONLINE',
     puerto: PORT,
     documentacion_swagger: `http://localhost:${PORT}/api-docs`,
-    roles_disponibles: ['Agente', 'Supervisor'],
-    credenciales_demo: {
-      agente: 'agente / cruz2026',
-      supervisor: 'supervisor / cruz2026'
-    }
+    roles_disponibles: ['Agente', 'Supervisor']
   });
 });
 
@@ -671,8 +716,7 @@ app.post('/api/v1/clientes/:dni/interacciones', verificarToken, (req, res) => {
     return res.status(400).json({ error: 'RESUMEN_REQUERIDO', mensaje: 'Debe ingresar el resumen de la interacción.' });
   }
 
-  const regexTarjeta = /\b(?:\d[ -]*?){13,16}\b/;
-  if (regexTarjeta.test(resumen)) {
+  if (contieneTarjeta(resumen)) {
     return res.status(400).json({
       error: 'BLOQUEO_SEGURIDAD_RN07',
       mensaje: 'Rechazado por política PCI-DSS (RN-07): No se permite registrar números de tarjeta financiera en interacciones.'
@@ -703,7 +747,7 @@ app.post('/api/v1/clientes/:dni/interacciones', verificarToken, (req, res) => {
 });
 
 // 3. Padrón Único 360° (Golden Record)
-app.get('/api/v1/clientes/:dni', (req, res) => {
+app.get('/api/v1/clientes/:dni', tokenOpcional, (req, res) => {
   const { dni } = req.params;
   const cliente = clientesDB[dni];
 
@@ -718,7 +762,7 @@ app.get('/api/v1/clientes/:dni', (req, res) => {
   const reclamosCliente = casosDB.filter(c => c.documento_cliente === dni);
   const interaccionesCliente = interaccionesDB.filter(i => i.dni === dni);
 
-  registrarAuditoria(req.query.user || 'agente', 'CONSULTA_360', `Consulta de Ficha Única 360° para DNI ${dni}.`);
+  registrarAuditoria(req.user ? req.user.username : 'anonimo', 'CONSULTA_360', `Consulta de Ficha Única 360° para DNI ${dni}.`);
 
   return res.json({
     ...cliente,
@@ -752,9 +796,8 @@ app.post('/api/v1/casos', verificarToken, (req, res) => {
     });
   }
 
-  // Validación de Regla RN-07: Bloqueo de datos de tarjetas de crédito/débito
-  const regexTarjeta = /\b(?:\d[ -]*?){13,16}\b/;
-  if (regexTarjeta.test(detalle_original)) {
+  // Validación de Regla RN-07: Bloqueo de datos de tarjetas de crédito/débito (Luhn)
+  if (contieneTarjeta(detalle_original)) {
     return res.status(400).json({
       error: 'BLOQUEO_SEGURIDAD_RN07',
       regla_violada: 'RN-07: Cero almacenamiento de datos de tarjetas financieras',
@@ -808,12 +851,21 @@ app.post('/api/v1/casos', verificarToken, (req, res) => {
 });
 
 // 6. Transición de Estado y Derivación a Área Resolutora (RF-08, Requiere JWT)
+const ESTADOS_CASO_VALIDOS = ['Registrado', 'En Investigación', 'Derivado a Área', 'Escalado', 'Resuelto', 'Cerrado'];
+
 app.put('/api/v1/casos/:id/transicionar', verificarToken, (req, res) => {
   const { id } = req.params;
   const { nuevo_estado, area_asignada, comentario } = req.body || {};
 
   const caso = casosDB.find(c => c.id_caso === id);
   if (!caso) return res.status(404).json({ error: 'CASO_NO_ENCONTRADO' });
+
+  if (nuevo_estado && !ESTADOS_CASO_VALIDOS.includes(nuevo_estado)) {
+    return res.status(400).json({
+      error: 'ESTADO_INVALIDO',
+      mensaje: `Estado '${nuevo_estado}' no permitido. Valores válidos: ${ESTADOS_CASO_VALIDOS.join(', ')}.`
+    });
+  }
 
   const estadoAnterior = caso.estado;
   const areaAnterior = caso.area_asignada;
@@ -856,8 +908,7 @@ app.post('/api/v1/casos/:id/notas', verificarToken, (req, res) => {
     return res.status(400).json({ error: 'TEXTO_REQUERIDO', mensaje: 'Debe escribir el contenido de la nota o respuesta.' });
   }
 
-  const regexTarjeta = /\b(?:\d[ -]*?){13,16}\b/;
-  if (regexTarjeta.test(texto)) {
+  if (contieneTarjeta(texto)) {
     return res.status(400).json({
       error: 'BLOQUEO_SEGURIDAD_RN07',
       mensaje: 'Rechazado por política PCI-DSS (RN-07): No se permite registrar números de tarjeta financiera en notas ni respuestas.'
@@ -866,6 +917,15 @@ app.post('/api/v1/casos/:id/notas', verificarToken, (req, res) => {
 
   const tipoNormalizado = tipo === 'respuesta_cliente' ? 'respuesta_cliente' : 'nota_interna';
   const canal = tipoNormalizado === 'respuesta_cliente' ? (canal_notificacion || 'Correo electrónico') : null;
+
+  // RN-08 / LPDP (Ley N° 29733): no se notifica a clientes que no otorgaron o revocaron su consentimiento
+  const clienteCaso = clientesDB[caso.documento_cliente];
+  if (tipoNormalizado === 'respuesta_cliente' && clienteCaso && clienteCaso.consentimiento_lpdp === false) {
+    return res.status(403).json({
+      error: 'SIN_CONSENTIMIENTO_LPDP',
+      mensaje: `El cliente ${clienteCaso.nombre_completo} no autorizó comunicaciones (Ley N° 29733). Registre una nota interna en su lugar.`
+    });
+  }
 
   if (!Array.isArray(caso.notas)) caso.notas = [];
   const nuevaNota = {

@@ -185,7 +185,7 @@ app.get('/api/v1/boletos/:nroBoleto', async (req, res) => {
     }
     return res.status(404).json({
       error: 'BOLETO_NO_ENCONTRADO',
-      mensaje: err.message || `Boleto ${nroBoleto} no encontrado en el sistema central.`
+      mensaje: `Boleto ${nroBoleto} no encontrado en el sistema central.`
     });
   }
 });
@@ -247,7 +247,7 @@ app.post('/api/v1/boletos/:nroBoleto/reprogramar', async (req, res) => {
     console.error(`[SOA-ADAPTER] Error reprogramando boleto ${nroBoleto}:`, err.message);
     return res.status(500).json({
       error: 'ERROR_REPROGRAMACION_SOAP',
-      mensaje: err.message || 'Falla interna al procesar reprogramación con el Core SOAP.'
+      mensaje: 'Falla interna al procesar reprogramación con el Core SOAP.'
     });
   }
 });
@@ -284,9 +284,10 @@ app.get('/api/v1/guias/:nroGuia', async (req, res) => {
       servido_desde_cache_r01: false
     });
   } catch (err) {
+    console.error(`[SOA-ADAPTER] Error en ConsultarGuiaCargo (${nroGuia}):`, err.message);
     return res.status(404).json({
       error: 'GUIA_NO_ENCONTRADA',
-      mensaje: err.message || `Guía ${nroGuia} no encontrada en el Core de Carga.`
+      mensaje: `Guía ${nroGuia} no encontrada en el Core de Carga.`
     });
   }
 });

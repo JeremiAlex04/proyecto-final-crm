@@ -264,14 +264,21 @@ app.post('/api/v1/sla/simular-avance', (req, res) => {
 app.post('/api/v1/sla/csat', (req, res) => {
   const { id_caso, puntaje_estrellas, comentario, canal_atencion } = req.body || {};
 
-  if (!id_caso || !puntaje_estrellas) {
+  if (!id_caso || puntaje_estrellas === undefined || puntaje_estrellas === null) {
     return res.status(400).json({ error: 'id_caso y puntaje_estrellas (1 a 5) son obligatorios.' });
+  }
+
+  const puntaje = typeof puntaje_estrellas === 'string' && puntaje_estrellas.trim() !== ''
+    ? Number(puntaje_estrellas)
+    : puntaje_estrellas;
+  if (!Number.isInteger(puntaje) || puntaje < 1 || puntaje > 5) {
+    return res.status(400).json({ error: 'puntaje_estrellas debe ser un número entero entre 1 y 5.' });
   }
 
   const encuesta = {
     id: encuestasCsat.length + 1,
     id_caso,
-    puntaje_estrellas: parseInt(puntaje_estrellas, 10),
+    puntaje_estrellas: puntaje,
     comentario: comentario || 'Sin comentarios adicionales.',
     canal_atencion: canal_atencion || 'Consola Omnicanal',
     fecha_registro: new Date().toISOString()

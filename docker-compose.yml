@@ -30,6 +30,8 @@ services:
     container_name: cds-crm-core
     ports:
       - "4001:4001"
+    environment:
+      - JWT_SECRET=${JWT_SECRET:?Define JWT_SECRET en el archivo .env (ver .env.example)}
     networks:
       - crm-network
     restart: always

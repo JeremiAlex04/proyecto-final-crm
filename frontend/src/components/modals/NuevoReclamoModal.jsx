@@ -1,7 +1,37 @@
 import React, { useState, useEffect } from 'react';
 import { ShieldAlert, X } from 'lucide-react';
 
-const PCI_REGEX = /\b(?:\d[ -]*?){13,16}\b/;
+// RN-07: detecta números de tarjeta (13 a 16 dígitos, admite espacios, guiones o puntos) que pasan el algoritmo de Luhn
+function pasaLuhn(digitos) {
+  let suma = 0;
+  let doble = false;
+  for (let i = digitos.length - 1; i >= 0; i--) {
+    let n = Number(digitos[i]);
+    if (doble) {
+      n *= 2;
+      if (n > 9) n -= 9;
+    }
+    suma += n;
+    doble = !doble;
+  }
+  return suma % 10 === 0;
+}
+
+function contieneTarjeta(texto) {
+  const corridas = String(texto || '').match(/\d+(?:[ .-]+\d+)*/g) || [];
+  for (const corrida of corridas) {
+    const grupos = corrida.split(/[ .-]+/);
+    for (let i = 0; i < grupos.length; i++) {
+      let digitos = '';
+      for (let j = i; j < grupos.length; j++) {
+        digitos += grupos[j];
+        if (digitos.length > 16) break;
+        if (digitos.length >= 13 && pasaLuhn(digitos)) return true;
+      }
+    }
+  }
+  return false;
+}
 
 export default function NuevoReclamoModal({ open, defaultDni = '44892103', defaultRef = '', defaultServicio = 'Pasajes - Cruzero Suite', onClose, onSubmit }) {
   const [form, setForm] = useState({
@@ -42,7 +72,7 @@ export default function NuevoReclamoModal({ open, defaultDni = '44892103', defau
     e.preventDefault();
     setError('');
 
-    if (PCI_REGEX.test(form.detalle)) {
+    if (contieneTarjeta(form.detalle)) {
       setError('No se permite ingresar números de tarjetas bancarias por seguridad (PCI-DSS · RN-07).');
       return;
     }
