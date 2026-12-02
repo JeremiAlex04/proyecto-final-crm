@@ -19,18 +19,21 @@ Prototipo funcional de arquitectura **SOA (`REST ↔ SOAP 1.1`) y Microservicios
 
 ## 2. Ejecución Rápida
 
-### Opción A — Local en Windows (1 clic, ventana única)
+### Opción A — Docker Compose (Recomendada, 1 clic)
+Requiere únicamente **Docker Desktop** encendido (no necesita `npm install` local).
+```bash
+start_docker.bat          # Levanta los 5 contenedores (Nginx + 4 microservicios) con healthchecks
+stop_docker.bat           # Detiene los contenedores (conservando los volúmenes de datos)
+```
+O manualmente: `docker compose up --build -d --wait`.
+
+### Opción B — Local en Windows (Node.js)
 *(Si acabas de clonar el repo, instala primero las dependencias con `npm install` dentro de `frontend` y cada carpeta de `services/*`).*
 
 ```bash
 start_prototype.bat
 ```
 Abre automáticamente `http://localhost:3000` y levanta los 5 servicios. Para detener todo, cierra la ventana o ejecuta `stop_prototype.bat`.
-
-### Opción B — Docker Compose
-```bash
-docker compose up --build
-```
 
 ---
 
@@ -48,7 +51,7 @@ docker compose up --build
 ## 4. Contratos y Pruebas Automatizadas
 
 - **WSDL 1.1:** `contracts/wsdl/cruz_del_sur_legacy.wsdl`
-- **OpenAPI 3.0:** `contracts/openapi/crm_openapi_spec.json` *(11 rutas)* + Swagger UI en `:4001–4003/api-docs`
+- **OpenAPI 3.0:** `contracts/openapi/crm_openapi_spec.json` *(15 rutas)* + Swagger UI en `:4001–4003/api-docs`
 - **Postman:** `contracts/postman/CRM_CruzDelSur.postman_collection.json` *(5 carpetas, 16 peticiones)*
 - **Suite E2E (`12/12` OK):** con los servicios activos, ejecutar:
   ```bash

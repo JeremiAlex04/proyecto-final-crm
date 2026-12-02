@@ -1,4 +1,4 @@
-version: '3.8'
+name: cruz-del-sur-crm
 
 services:
   legacy-soap:
@@ -8,9 +8,17 @@ services:
     container_name: cds-legacy-soap
     ports:
       - "4004:4004"
+    volumes:
+      - legacy-soap-data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4004/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
     networks:
       - crm-network
-    restart: always
+    restart: unless-stopped
 
   soa-adapter:
     build: ./services/soa-adapter
@@ -19,11 +27,37 @@ services:
       - "4002:4002"
     environment:
       - SOAP_WSDL_URL=http://legacy-soap:4004/soap/core?wsdl
+    volumes:
+      - soa-adapter-data:/app/data
     depends_on:
-      - legacy-soap
+      legacy-soap:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4002/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
     networks:
       - crm-network
-    restart: always
+    restart: unless-stopped
+
+  sla-worker:
+    build: ./services/sla-worker
+    container_name: cds-sla-worker
+    ports:
+      - "4003:4003"
+    volumes:
+      - sla-worker-data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4003/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    networks:
+      - crm-network
+    restart: unless-stopped
 
   crm-core:
     build: ./services/crm-core
@@ -33,20 +67,20 @@ services:
     environment:
       - JWT_SECRET=${JWT_SECRET:?Define JWT_SECRET en el archivo .env (ver .env.example)}
       - SLA_WORKER_URL=http://sla-worker:4003
-    networks:
-      - crm-network
-    restart: always
-
-  sla-worker:
-    build: ./services/sla-worker
-    container_name: cds-sla-worker
-    ports:
-      - "4003:4003"
+    volumes:
+      - crm-core-data:/app/data
     depends_on:
-      - crm-core
+      sla-worker:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4001/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
     networks:
       - crm-network
-    restart: always
+    restart: unless-stopped
 
   frontend:
     build: ./frontend
@@ -54,11 +88,27 @@ services:
     ports:
       - "3000:3000"
     depends_on:
-      - crm-core
-      - soa-adapter
+      crm-core:
+        condition: service_healthy
+      soa-adapter:
+        condition: service_healthy
+      sla-worker:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
     networks:
       - crm-network
-    restart: always
+    restart: unless-stopped
+
+volumes:
+  crm-core-data:
+  soa-adapter-data:
+  sla-worker-data:
+  legacy-soap-data:
 
 networks:
   crm-network:

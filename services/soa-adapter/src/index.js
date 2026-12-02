@@ -107,11 +107,12 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 let soapClient = null;
 
-// Función para obtener o inicializar el cliente SOAP
+// Función para obtener o inicializar el cliente SOAP (sobrescribe el endpoint del WSDL para soportar Docker y local)
 async function getSoapClient() {
   if (soapClient) return soapClient;
   try {
-    soapClient = await soap.createClientAsync(SOAP_WSDL_URL);
+    const endpoint = SOAP_WSDL_URL.replace(/\?wsdl$/i, '');
+    soapClient = await soap.createClientAsync(SOAP_WSDL_URL, { endpoint });
     return soapClient;
   } catch (err) {
     console.error(`[SOA-ADAPTER] Error conectando a ${SOAP_WSDL_URL}:`, err.message);

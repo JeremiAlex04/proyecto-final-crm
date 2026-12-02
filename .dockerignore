@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+.git
+.gitignore
+.env
+*.bat
+README.md
+verify_integration.js
+start_all.js
