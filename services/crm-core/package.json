@@ -1,10 +1,10 @@
 {
   "name": "cruz-del-sur-crm-core",
   "version": "1.0.0",
-  "description": "API REST Central CRM y Padrón Único 360° de Transportes Cruz del Sur S.A.C.",
+  "description": "API REST Central CRM y Padr\u00f3n \u00danico 360\u00b0 de Transportes Cruz del Sur S.A.C.",
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js"
+    "start": "node init && node src/index.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
