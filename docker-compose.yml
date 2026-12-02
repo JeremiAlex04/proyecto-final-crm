@@ -32,6 +32,7 @@ services:
       - "4001:4001"
     environment:
       - JWT_SECRET=${JWT_SECRET:?Define JWT_SECRET en el archivo .env (ver .env.example)}
+      - SLA_WORKER_URL=http://sla-worker:4003
     networks:
       - crm-network
     restart: always

@@ -17,16 +17,31 @@
   },
   "paths": {
     "/api/v1/auth/login": { "post": { "summary": "Autenticación JWT (Agente / Supervisor)", "responses": { "200": { "description": "JWT emitido" } } } },
-    "/api/v1/clientes/{dni}": { "get": { "summary": "Consultar Padrón Único 360°", "responses": { "200": { "description": "Golden Record" } } } },
+    "/api/v1/clientes": {
+      "post": { "summary": "Registrar cliente en el Padrón Único 360° (Ley N° 29733)", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Cliente creado" }, "400": { "description": "Campos obligatorios faltantes" }, "401": { "description": "Token ausente o inválido" }, "409": { "description": "Documento ya registrado" } } }
+    },
+    "/api/v1/clientes/{dni}": {
+      "get": { "summary": "Consultar Padrón Único 360°", "responses": { "200": { "description": "Golden Record" } } },
+      "put": { "summary": "Actualizar datos de contacto, segmento y consentimiento LPDP", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Cliente actualizado" }, "401": { "description": "Token ausente o inválido" }, "404": { "description": "Cliente no registrado" } } }
+    },
+    "/api/v1/clientes/{dni}/interacciones": {
+      "post": { "summary": "Registrar interacción omnicanal (RN-07 PCI-DSS)", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Interacción registrada" }, "400": { "description": "Resumen vacío o bloqueo RN-07" }, "401": { "description": "Token ausente o inválido" }, "404": { "description": "Cliente no registrado" } } }
+    },
     "/api/v1/casos": {
       "get": { "summary": "Listar expedientes de reclamos", "responses": { "200": { "description": "Lista de casos" } } },
-      "post": { "summary": "Crear reclamo (RN-01 15d, RN-07 PCI-DSS)", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Creado" } } }
+      "post": { "summary": "Crear reclamo (RN-01 15d, RN-07 PCI-DSS)", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Creado" }, "400": { "description": "Campos faltantes o bloqueo RN-07" }, "401": { "description": "Token ausente o inválido" } } }
     },
     "/api/v1/casos/{id}": {
-      "delete": { "summary": "Bloqueo inmutabilidad legal (RN-05)", "security": [{ "bearerAuth": [] }], "responses": { "403": { "description": "Prohibido por RN-05" } } }
+      "delete": { "summary": "Bloqueo inmutabilidad legal (RN-05)", "security": [{ "bearerAuth": [] }], "responses": { "401": { "description": "Token ausente o inválido" }, "403": { "description": "Prohibido por RN-05" } } }
+    },
+    "/api/v1/casos/{id}/transicionar": {
+      "put": { "summary": "Cambiar estado o derivar caso a área resolutora (RF-08)", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Estado actualizado" }, "400": { "description": "Estado no permitido" }, "401": { "description": "Token ausente o inválido" }, "404": { "description": "Caso inexistente" } } }
+    },
+    "/api/v1/casos/{id}/notas": {
+      "post": { "summary": "Registrar nota interna o respuesta al cliente (RF-09, RN-07, LPDP)", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Nota registrada" }, "400": { "description": "Texto vacío o bloqueo RN-07" }, "401": { "description": "Token ausente o inválido" }, "403": { "description": "Cliente sin consentimiento LPDP" }, "404": { "description": "Caso inexistente" } } }
     },
     "/api/v1/auditoria/bitacora": {
-      "get": { "summary": "Bitácora inmutable (Solo Supervisor RBAC)", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Eventos persistidos" } } }
+      "get": { "summary": "Bitácora inmutable (Solo Supervisor RBAC)", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Eventos persistidos" }, "401": { "description": "Token ausente o inválido" }, "403": { "description": "Requiere rol Supervisor" } } }
     },
     "/api/v1/boletos/{nroBoleto}": { "get": { "summary": "Consultar boleto vía SOAP + Caché R-01", "responses": { "200": { "description": "Boleto" } } } },
     "/api/v1/boletos/{nroBoleto}/reprogramar": { "post": { "summary": "Reprogramar boleto validando RN-02 (>=24h)", "responses": { "200": { "description": "Aprobado" }, "400": { "description": "Rechazado RN-02" } } } },

@@ -985,9 +985,31 @@ app.get('/api/v1/auditoria/bitacora', verificarToken, requerirRol('Supervisor'),
 });
 
 // 9. Estadísticas para el Dashboard Ejecutivo
-app.get('/api/v1/dashboard/stats', (req, res) => {
+const SLA_WORKER_URL = process.env.SLA_WORKER_URL || 'http://localhost:4003';
+
+// Promedio CSAT real desde sla-worker (RN-08); null si no hay encuestas o el servicio no responde
+async function obtenerCsatPromedio() {
+  try {
+    const resp = await fetch(`${SLA_WORKER_URL}/api/v1/sla/csat`, { signal: AbortSignal.timeout(1500) });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    const encuestas = Array.isArray(data.encuestas) ? data.encuestas : [];
+    const puntajes = encuestas.map(e => Number(e.puntaje_estrellas)).filter(p => Number.isInteger(p) && p >= 1 && p <= 5);
+    if (puntajes.length === 0) return null;
+    return Number((puntajes.reduce((acc, p) => acc + p, 0) / puntajes.length).toFixed(2));
+  } catch (err) {
+    console.error('[CRM-CORE] No se pudo obtener el CSAT desde sla-worker:', err.message);
+    return null;
+  }
+}
+
+app.get('/api/v1/dashboard/stats', async (req, res) => {
   const totalCasos = casosDB.length;
-  const enInvestigacion = casosDB.filter(c => c.estado === 'En Investigacion' || c.estado === 'Derivado a Area').length;
+  const enInvestigacion = casosDB.filter(c => c.estado === 'En Investigación' || c.estado === 'Derivado a Área').length;
+  // Tasa de cumplimiento legal: % de expedientes dentro del plazo de días hábiles asignado
+  const dentroDePlazo = casosDB.filter(c => (Number(c.dias_habiles_transcurridos) || 0) <= (Number(c.plazo_dias_habiles) || 15)).length;
+  const tasaCumplimiento = totalCasos > 0 ? `${((dentroDePlazo / totalCasos) * 100).toFixed(1)}%` : null;
+  const csatPromedio = await obtenerCsatPromedio();
   const resueltos = casosDB.filter(c => c.estado === 'Resuelto' || c.estado === 'Cerrado').length;
   const rojos = casosDB.filter(c => c.semaforo === 'ROJO').length;
   const ambars = casosDB.filter(c => c.semaforo === 'AMBAR').length;
@@ -1002,9 +1024,9 @@ app.get('/api/v1/dashboard/stats', (req, res) => {
       verdes,
       ambars,
       rojos_criticos: rojos,
-      tasa_cumplimiento_legal: '98.5%'
+      tasa_cumplimiento_legal: tasaCumplimiento
     },
-    csat_promedio: 4.8
+    csat_promedio: csatPromedio
   });
 });
 
