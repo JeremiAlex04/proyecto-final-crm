@@ -1,58 +1,83 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback } from 'react';
 import { api } from '../services/api';
 
-const DEFAULT_USER = {
-  username: 'agente',
-  nombre: 'Pedro Huamán Quispe',
-  rol: 'Agente',
-  canal: 'Plataforma Omnicanal'
-};
+const STORAGE_KEY = 'cds_crm_auth';
+
+function loadSavedSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return { token: '', user: null };
+    const parsed = JSON.parse(raw);
+    if (parsed?.token && parsed?.user) return parsed;
+  } catch {}
+  return { token: '', user: null };
+}
 
 export function useAuth(showToast) {
-  const [token, setToken] = useState('');
-  const [user, setUser] = useState(DEFAULT_USER);
+  const initial = loadSavedSession();
+  const [token, setToken] = useState(initial.token);
+  const [user, setUser] = useState(initial.user);
   const [authenticating, setAuthenticating] = useState(false);
-  const didInitRef = useRef(false);
 
-  const loginAs = useCallback(async (username, silent = false) => {
+  const persistSession = (nextToken, nextUser) => {
+    try {
+      if (nextToken && nextUser) {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ token: nextToken, user: nextUser }));
+      } else {
+        sessionStorage.removeItem(STORAGE_KEY);
+      }
+    } catch {}
+  };
+
+  const login = useCallback(async (username, password, silent = false) => {
     setAuthenticating(true);
     try {
-      const { ok, data } = await api.login(username, 'cruz2026');
-      if (ok && data.token) {
+      const { ok, data } = await api.login(username, password);
+      if (ok && data.token && data.usuario) {
         setToken(data.token);
         setUser(data.usuario);
+        persistSession(data.token, data.usuario);
         if (!silent && showToast) {
-          showToast('info', 'Perfil actualizado', `Sesión activa: ${data.usuario.nombre} (${data.usuario.rol}).`);
+          showToast('success', 'Sesión iniciada', `Bienvenido, ${data.usuario.nombre} (${data.usuario.rol}).`);
         }
-        return { token: data.token, user: data.usuario };
+        return { ok: true, token: data.token, user: data.usuario };
       }
+      return { ok: false, error: data?.mensaje || 'Usuario o contraseña incorrectos.' };
     } catch {
-      if (!silent && showToast) {
-        showToast('error', 'Error de autenticación', 'No se pudo iniciar sesión en el sistema.');
-      }
+      return { ok: false, error: 'No se pudo conectar con el servicio de autenticación (crm-core).' };
     } finally {
       setAuthenticating(false);
     }
-    return null;
+  }, [showToast]);
+
+  const loginAs = useCallback((username, silent = false) => {
+    return login(username, 'cruz2026', silent);
+  }, [login]);
+
+  const logout = useCallback(() => {
+    setToken('');
+    setUser(null);
+    persistSession('', null);
+    if (showToast) {
+      showToast('info', 'Sesión cerrada', 'Has salido de la consola CRM de forma segura.');
+    }
   }, [showToast]);
 
   const toggleRole = useCallback(() => {
+    if (!user) return null;
     const nextUsername = user.rol === 'Agente' ? 'supervisor' : 'agente';
     return loginAs(nextUsername, false);
-  }, [user.rol, loginAs]);
-
-  useEffect(() => {
-    if (didInitRef.current) return;
-    didInitRef.current = true;
-    loginAs('agente', true);
-  }, [loginAs]);
+  }, [user, loginAs]);
 
   return {
     token,
     user,
+    isAuthenticated: Boolean(token && user),
     authenticating,
-    isSupervisor: user.rol === 'Supervisor',
+    isSupervisor: user?.rol === 'Supervisor',
+    login,
     loginAs,
+    logout,
     toggleRole
   };
 }

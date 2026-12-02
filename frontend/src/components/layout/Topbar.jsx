@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, Search, Plus, ShieldCheck } from 'lucide-react';
+import { Menu, Search, Plus, ShieldCheck, LogOut } from 'lucide-react';
 
 const TAB_TITLES = {
   dashboard: 'Panel de Control',
@@ -18,6 +18,7 @@ export default function Topbar({
   authenticating,
   onOpenMobileMenu,
   onToggleRole,
+  onLogout,
   onGlobalSearch,
   onOpenNewReclamo
 }) {
@@ -91,6 +92,15 @@ export default function Topbar({
               <span>{user.rol}</span>
             </div>
           </div>
+        </button>
+
+        <button
+          onClick={onLogout}
+          title="Cerrar sesión"
+          aria-label="Cerrar sesión"
+          className="p-2.5 rounded-lg border border-cds-border text-slate-500 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition"
+        >
+          <LogOut className="w-4 h-4" />
         </button>
       </div>
     </header>

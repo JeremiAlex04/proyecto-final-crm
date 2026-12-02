@@ -15,6 +15,7 @@ import CargoView from './components/views/CargoView';
 import ReclamosSlaView from './components/views/ReclamosSlaView';
 import CircuitBreakerView from './components/views/CircuitBreakerView';
 import AuditoriaView from './components/views/AuditoriaView';
+import LoginView from './components/views/LoginView';
 
 import XmlSoapModal from './components/modals/XmlSoapModal';
 import NuevoReclamoModal from './components/modals/NuevoReclamoModal';
@@ -30,8 +31,14 @@ export default function App() {
   const [detailModal, setDetailModal] = useState({ open: false, type: null, loading: false, error: '', data: null });
 
   const { toast, showToast, dismissToast } = useToast();
-  const { token, user, authenticating, loginAs, toggleRole } = useAuth(showToast);
+  const { token, user, isAuthenticated, authenticating, login, loginAs, logout, toggleRole } = useAuth(showToast);
   const crm = useCrmData({ token, user, showToast });
+
+  const handleLogout = useCallback(() => {
+    setActiveTab('dashboard');
+    setMobileMenuOpen(false);
+    logout();
+  }, [logout]);
 
   const handleOpenXml = useCallback((payload) => {
     setXmlModal({ open: true, payload });
@@ -121,6 +128,15 @@ export default function App() {
     }
   }, [crm.casos, openBoletoModal, openGuiaModal, openCasoModal, openClienteModal]);
 
+  if (!isAuthenticated) {
+    return (
+      <>
+        <LoginView onLogin={login} authenticating={authenticating} />
+        <ToastContainer toast={toast} onDismiss={dismissToast} />
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-cds-surface flex font-sans text-slate-800">
       <Sidebar
@@ -142,6 +158,7 @@ export default function App() {
           authenticating={authenticating}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onToggleRole={toggleRole}
+          onLogout={handleLogout}
           onGlobalSearch={handleGlobalSearch}
           onOpenNewReclamo={() => setReclamoModal({ open: true, dni: crm.cliente?.dni || '44892103', ref: '', servicio: 'Pasajes - Cruzero Suite' })}
         />

@@ -241,7 +241,7 @@ export function useCrmData({ token, user, showToast }) {
     const { ok, data } = await api.createCaso({
       documento_cliente: form.documento,
       tipo_caso: form.tipo,
-      canal_origen: form.canal || user.canal,
+      canal_origen: form.canal || user?.canal || 'Plataforma Omnicanal',
       servicio_relacionado: form.servicio,
       referencia_doc: form.referencia || 'S/N',
       detalle_original: form.detalle
@@ -254,7 +254,7 @@ export function useCrmData({ token, user, showToast }) {
       return { ok: true };
     }
     return { ok: false, error: data.mensaje || 'No se pudo registrar el reclamo.' };
-  }, [token, user.canal, cliente?.dni, fetchCasos, fetchCliente, showToast]);
+  }, [token, user?.canal, cliente?.dni, fetchCasos, fetchCliente, showToast]);
 
   const transicionarCaso = useCallback(async (idCaso, payload) => {
     setSavingTransicion(true);
@@ -329,7 +329,7 @@ export function useCrmData({ token, user, showToast }) {
         id_caso: idCaso,
         puntaje_estrellas: puntaje,
         comentario: comentario || 'Caso atendido dentro del plazo legal.',
-        canal_atencion: user.canal
+        canal_atencion: user?.canal || 'Plataforma Omnicanal'
       });
       if (ok) {
         showToast('success', 'Calificación guardada', `Evaluación de ${puntaje}/5 registrada para ${idCaso}.`);
@@ -338,7 +338,7 @@ export function useCrmData({ token, user, showToast }) {
     } catch {} finally {
       setSavingCsat(false);
     }
-  }, [user.canal, fetchCsat, showToast]);
+  }, [user?.canal, fetchCsat, showToast]);
 
   const toggleCircuitBreaker = useCallback(async () => {
     setTogglingCb(true);
@@ -361,8 +361,9 @@ export function useCrmData({ token, user, showToast }) {
     }
   }, [showToast]);
 
-  // Carga inicial y polling de salud cada 20s
+  // Carga inicial y polling de salud cada 20s solo cuando hay sesión activa
   useEffect(() => {
+    if (!token) return;
     refreshHealth();
     fetchClientesLista();
     fetchCliente('44892103');
@@ -373,7 +374,7 @@ export function useCrmData({ token, user, showToast }) {
     fetchCircuitBreaker();
     const interval = setInterval(refreshHealth, 20000);
     return () => clearInterval(interval);
-  }, [refreshHealth, fetchClientesLista, fetchCliente, fetchBoleto, fetchGuiaCargo, fetchCasos, fetchCsat, fetchCircuitBreaker]);
+  }, [token, refreshHealth, fetchClientesLista, fetchCliente, fetchBoleto, fetchGuiaCargo, fetchCasos, fetchCsat, fetchCircuitBreaker]);
 
   // Sincronizar auditoría solo si el usuario tiene rol Supervisor (evita 403 innecesario en consola)
   useEffect(() => {
