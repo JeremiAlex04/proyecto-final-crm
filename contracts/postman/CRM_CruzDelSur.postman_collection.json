@@ -154,6 +154,16 @@
       "item": [
         {
           "name": "Consultar Boleto BOL-2026-001 (Vía SOAP)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
           "request": { "method": "GET", "url": "{{soa_adapter_url}}/api/v1/boletos/BOL-2026-001" }
         },
         {
@@ -198,10 +208,30 @@
         },
         {
           "name": "Consultar Guía de Carga GUIA-2026-8801 (Vía SOAP)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
           "request": { "method": "GET", "url": "{{soa_adapter_url}}/api/v1/guias/GUIA-2026-8801" }
         },
         {
           "name": "Alternar Circuit Breaker (Simulación Caída R-01)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
           "request": { "method": "POST", "url": "{{soa_adapter_url}}/api/v1/circuit-breaker/toggle" }
         }
       ]
@@ -231,6 +261,16 @@
         },
         {
           "name": "Registrar Encuesta CSAT (Regla RN-08)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -245,34 +285,64 @@
       "item": [
         {
           "name": "Obtener Contrato WSDL 1.1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
           "request": { "method": "GET", "url": "{{legacy_soap_url}}/soap/core?wsdl" }
         },
         {
           "name": "SOAP XML Directo — ConsultarBoleto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
               { "key": "Content-Type", "value": "text/xml; charset=utf-8" },
-              { "key": "SOAPAction", "value": "\"http://cruzdelsur.com.pe/soa/legacy/ConsultarBoleto\"" }
+              { "key": "SOAPAction", "value": "\"http://cruzdelsur.com.pe/soap/legacy/ConsultarBoleto\"" }
             ],
             "body": {
               "mode": "raw",
-              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://cruzdelsur.com.pe/soa/legacy\">\n  <soap:Body>\n    <tns:ConsultarBoletoRequest>\n      <tns:nro_boleto>BOL-2026-002</tns:nro_boleto>\n    </tns:ConsultarBoletoRequest>\n  </soap:Body>\n</soap:Envelope>"
+              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://cruzdelsur.com.pe/soap/legacy\">\n  <soap:Body>\n    <tns:ConsultarBoletoRequest>\n      <tns:nro_boleto>BOL-2026-002</tns:nro_boleto>\n    </tns:ConsultarBoletoRequest>\n  </soap:Body>\n</soap:Envelope>"
             },
             "url": "{{legacy_soap_url}}/soap/core"
           }
         },
         {
           "name": "SOAP XML Directo — ConsultarGuiaCargo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
               { "key": "Content-Type", "value": "text/xml; charset=utf-8" },
-              { "key": "SOAPAction", "value": "\"http://cruzdelsur.com.pe/soa/legacy/ConsultarGuiaCargo\"" }
+              { "key": "SOAPAction", "value": "\"http://cruzdelsur.com.pe/soap/legacy/ConsultarGuiaCargo\"" }
             ],
             "body": {
               "mode": "raw",
-              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://cruzdelsur.com.pe/soa/legacy\">\n  <soap:Body>\n    <tns:ConsultarGuiaCargoRequest>\n      <tns:nro_guia>GUIA-2026-8801</tns:nro_guia>\n    </tns:ConsultarGuiaCargoRequest>\n  </soap:Body>\n</soap:Envelope>"
+              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://cruzdelsur.com.pe/soap/legacy\">\n  <soap:Body>\n    <tns:ConsultarGuiaCargoRequest>\n      <tns:nro_guia>GUIA-2026-8801</tns:nro_guia>\n    </tns:ConsultarGuiaCargoRequest>\n  </soap:Body>\n</soap:Envelope>"
             },
             "url": "{{legacy_soap_url}}/soap/core"
           }
