@@ -19,21 +19,18 @@ Prototipo funcional de arquitectura **SOA (`REST ↔ SOAP 1.1`) y Microservicios
 
 ## 2. Ejecución Rápida
 
-### Opción A — Docker Compose (Recomendada, 1 clic)
-Requiere únicamente **Docker Desktop** encendido (no necesita `npm install` local).
-```bash
-start_docker.bat          # Levanta los 5 contenedores (Nginx + 4 microservicios) con healthchecks
-stop_docker.bat           # Detiene los contenedores (conservando los volúmenes de datos)
-```
-O manualmente: `docker compose up --build -d --wait`.
-
-### Opción B — Local en Windows (Node.js)
-*(Si acabas de clonar el repo, instala primero las dependencias con `npm install` dentro de `frontend` y cada carpeta de `services/*`).*
+### Opción A — Docker Compose (Recomendada)
+Requiere únicamente **Docker Desktop** encendido y un archivo `.env` con `JWT_SECRET` (ver `.env.example`).
 
 ```bash
-start_prototype.bat
+docker compose up --build -d --wait   # Levanta los 5 contenedores (Nginx + 4 microservicios) con healthchecks
+docker compose down                   # Detiene los contenedores (conservando los volúmenes de datos)
 ```
-Abre automáticamente `http://localhost:3000` y levanta los 5 servicios. Para detener todo, cierra la ventana o ejecuta `stop_prototype.bat`.
+
+Abre `http://localhost:3000` en el navegador.
+
+### Opción B — Local (Node.js)
+Instala dependencias (`npm install`) en `frontend` y cada carpeta de `services/*`, luego ejecuta `npm start` en cada microservicio (`4001`–`4004`) y `npm run dev` en `frontend` (`3000`).
 
 ---
 
