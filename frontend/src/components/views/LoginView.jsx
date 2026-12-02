@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, User, Eye, EyeOff, ShieldCheck, ArrowRight, AlertCircle, Layers, FileCheck2 } from 'lucide-react';
+import { Lock, User, Eye, EyeOff, ShieldCheck, ArrowRight, AlertCircle } from 'lucide-react';
 
 const DEMO_ACCOUNTS = [
   {
@@ -44,68 +44,44 @@ export default function LoginView({ onLogin, authenticating }) {
 
   return (
     <div className="min-h-screen bg-cds-surface flex font-sans text-slate-800">
-      {/* Panel lateral corporativo */}
-      <div className="hidden lg:flex lg:w-[48%] crm-sidebar-pattern text-white flex-col justify-between p-10 xl:p-12 relative overflow-hidden">
-        <div className="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-cds-blue/30 blur-3xl pointer-events-none" />
-        <div className="absolute -left-24 -bottom-24 w-96 h-96 rounded-full bg-cds-yellow/10 blur-3xl pointer-events-none" />
+      {/* Sección izquierda: imagen a pantalla completa con branding oficial */}
+      <div className="hidden lg:flex lg:w-[54%] bg-gradient-to-br from-white via-slate-50 to-blue-100/80 border-r border-cds-border flex-col justify-between relative overflow-hidden">
+        {/* Acentos sutiles de marca en el fondo */}
+        <div className="absolute -left-24 -top-24 w-96 h-96 rounded-full bg-cds-blue/10 blur-3xl pointer-events-none" />
+        <div className="absolute -right-24 -bottom-24 w-[28rem] h-[28rem] rounded-full bg-cds-yellow/20 blur-3xl pointer-events-none" />
 
-        {/* Logo corporativo */}
-        <div className="relative z-10 flex items-center justify-between">
-          <img
-            src="/logo-cruzdelsur.png"
-            alt="Transportes Cruz del Sur"
-            className="h-11 w-auto object-contain"
-          />
-          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-cds-yellow">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Zero-Trust · JWT</span>
+        {/* Barra superior con logo oficial */}
+        <div className="relative z-10 px-10 pt-8 flex items-center justify-between">
+          <div className="inline-flex items-center px-4 py-2.5 rounded-xl crm-sidebar-pattern shadow-md">
+            <img
+              src="/logo-cruzdelsur.png"
+              alt="Transportes Cruz del Sur"
+              className="h-9 w-auto object-contain"
+            />
+          </div>
+          <span className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-cds-dark/5 border border-cds-dark/10 text-xs font-semibold text-cds-dark">
+            <ShieldCheck className="w-3.5 h-3.5 text-cds-blue" />
+            <span>Zero-Trust · JWT + RBAC</span>
           </span>
         </div>
 
-        {/* Contenido central + Bus Cruzero Suite */}
-        <div className="relative z-10 my-6">
-          <h1 className="font-display text-3xl xl:text-[34px] font-bold leading-tight">
-            Plataforma CRM Omnicanal
-          </h1>
-          <p className="text-blue-100/80 text-sm leading-relaxed mt-2.5 max-w-lg">
-            Gestión unificada de clientes 360°, reprogramación de Pasajes, seguimiento de Cargo y control regulatorio INDECOPI sobre arquitectura SOA y microservicios.
-          </p>
-
-          {/* Escaparate visual del bus */}
-          <div className="mt-7 rounded-2xl bg-gradient-to-br from-white via-slate-50 to-blue-50/90 p-5 shadow-xl border border-white/20">
-            <img
-              src="/bus-cruzdelsur.png"
-              alt="Bus Cruzero Suite - Cruz del Sur"
-              className="w-full max-h-56 object-contain mx-auto drop-shadow-md select-none"
-            />
-          </div>
-
-          {/* Pilares compactos */}
-          <div className="mt-6 grid grid-cols-3 gap-3">
-            <div className="p-3 rounded-xl bg-white/[0.06] border border-white/10">
-              <ShieldCheck className="w-4 h-4 text-cds-yellow mb-1.5" />
-              <div className="text-xs font-semibold">RBAC + JWT</div>
-              <div className="text-[11px] text-blue-100/70 mt-0.5">Agente y Supervisor</div>
-            </div>
-            <div className="p-3 rounded-xl bg-white/[0.06] border border-white/10">
-              <Layers className="w-4 h-4 text-cds-yellow mb-1.5" />
-              <div className="text-xs font-semibold">SOA REST ↔ SOAP</div>
-              <div className="text-[11px] text-blue-100/70 mt-0.5">Pasajes y Cargo</div>
-            </div>
-            <div className="p-3 rounded-xl bg-white/[0.06] border border-white/10">
-              <FileCheck2 className="w-4 h-4 text-cds-yellow mb-1.5" />
-              <div className="text-xs font-semibold">INDECOPI & PCI</div>
-              <div className="text-[11px] text-blue-100/70 mt-0.5">RN-01, RN-05, RN-07</div>
-            </div>
-          </div>
+        {/* Imagen del bus ocupando toda la sección izquierda */}
+        <div className="relative z-10 flex-1 flex items-center justify-center px-6 xl:px-10 py-4">
+          <img
+            src="/bus-cruzdelsur.png"
+            alt="Bus Cruzero Suite - Transportes Cruz del Sur"
+            className="w-full h-full max-h-[540px] object-contain drop-shadow-[0_24px_32px_rgba(12,35,64,0.22)] select-none"
+          />
         </div>
 
-        <div className="relative z-10 text-xs text-blue-200/60 border-t border-white/10 pt-4">
-          Transportes Cruz del Sur S.A.C. · Prototipo DIAE — Grupo N.º 2
+        {/* Pie corporativo */}
+        <div className="relative z-10 px-10 py-5 bg-cds-dark text-white flex items-center justify-between text-xs">
+          <span className="font-semibold tracking-wide">Plataforma CRM Omnicanal · Pasajes y Cargo</span>
+          <span className="text-blue-200/75">Transportes Cruz del Sur S.A.C.</span>
         </div>
       </div>
 
-      {/* Formulario de Inicio de Sesión */}
+      {/* Sección derecha: Formulario de Inicio de Sesión */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md">
           {/* Header móvil con logo oficial */}
