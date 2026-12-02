@@ -6,15 +6,13 @@ const DEMO_ACCOUNTS = [
     username: 'agente',
     password: 'cruz2026',
     nombre: 'Pedro Huamán Quispe',
-    rol: 'Agente',
-    descripcion: 'Atención omnicanal (Pasajes, Cargo y Reclamos). Auditoría restringida por RBAC.'
+    rol: 'Agente'
   },
   {
     username: 'supervisor',
     password: 'cruz2026',
     nombre: 'Lic. Mariana Benavides',
-    rol: 'Supervisor',
-    descripcion: 'Acceso completo operativo y consulta de Bitácora de Auditoría inmutable.'
+    rol: 'Supervisor'
   }
 ];
 
@@ -47,64 +45,62 @@ export default function LoginView({ onLogin, authenticating }) {
   return (
     <div className="min-h-screen bg-cds-surface flex font-sans text-slate-800">
       {/* Panel lateral corporativo */}
-      <div className="hidden lg:flex lg:w-[46%] bg-cds-dark text-white flex-col justify-between p-12 relative overflow-hidden">
-        <div className="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-cds-blue/25 blur-3xl pointer-events-none" />
+      <div className="hidden lg:flex lg:w-[48%] crm-sidebar-pattern text-white flex-col justify-between p-10 xl:p-12 relative overflow-hidden">
+        <div className="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-cds-blue/30 blur-3xl pointer-events-none" />
         <div className="absolute -left-24 -bottom-24 w-96 h-96 rounded-full bg-cds-yellow/10 blur-3xl pointer-events-none" />
 
-        <div className="relative z-10">
-          <div className="flex items-center space-x-3">
-            <div className="w-11 h-11 rounded-xl bg-cds-yellow text-cds-dark flex items-center justify-center font-display font-extrabold text-lg shadow-sm">
-              CS
-            </div>
-            <div>
-              <div className="font-display text-lg font-bold tracking-tight leading-none">
-                CRUZ DEL SUR
-              </div>
-              <div className="text-xs text-slate-300 mt-1">
-                Plataforma CRM Omnicanal
-              </div>
-            </div>
+        {/* Logo corporativo */}
+        <div className="relative z-10 flex items-center justify-between">
+          <img
+            src="/logo-cruzdelsur.png"
+            alt="Transportes Cruz del Sur"
+            className="h-11 w-auto object-contain"
+          />
+          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-cds-yellow">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>Zero-Trust · JWT</span>
+          </span>
+        </div>
+
+        {/* Contenido central + Bus Cruzero Suite */}
+        <div className="relative z-10 my-6">
+          <h1 className="font-display text-3xl xl:text-[34px] font-bold leading-tight">
+            Plataforma CRM Omnicanal
+          </h1>
+          <p className="text-blue-100/80 text-sm leading-relaxed mt-2.5 max-w-lg">
+            Gestión unificada de clientes 360°, reprogramación de Pasajes, seguimiento de Cargo y control regulatorio INDECOPI sobre arquitectura SOA y microservicios.
+          </p>
+
+          {/* Escaparate visual del bus */}
+          <div className="mt-7 rounded-2xl bg-gradient-to-br from-white via-slate-50 to-blue-50/90 p-5 shadow-xl border border-white/20">
+            <img
+              src="/bus-cruzdelsur.png"
+              alt="Bus Cruzero Suite - Cruz del Sur"
+              className="w-full max-h-56 object-contain mx-auto drop-shadow-md select-none"
+            />
           </div>
 
-          <div className="mt-14 max-w-md">
-            <span className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-cds-yellow">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Acceso corporativo Zero-Trust (JWT + RBAC)</span>
-            </span>
-            <h1 className="font-display text-3xl font-bold leading-tight mt-5">
-              Gestión unificada de Pasajes, Cargo y Reclamos INDECOPI
-            </h1>
-            <p className="text-slate-300 text-sm leading-relaxed mt-4">
-              Consola operativa integrada mediante arquitectura SOA (REST ↔ SOAP 1.1) y microservicios para la atención omnicanal de clientes 360°.
-            </p>
-          </div>
-
-          <div className="mt-10 space-y-3.5 max-w-md">
-            <div className="flex items-start space-x-3 p-3.5 rounded-xl bg-white/5 border border-white/10">
-              <ShieldCheck className="w-5 h-5 text-cds-yellow flex-shrink-0 mt-0.5" />
-              <div>
-                <div className="text-sm font-semibold">Control de acceso por roles (RBAC)</div>
-                <div className="text-xs text-slate-300 mt-0.5">Tokens JWT firmados y separación de privilegios entre Agente y Supervisor.</div>
-              </div>
+          {/* Pilares compactos */}
+          <div className="mt-6 grid grid-cols-3 gap-3">
+            <div className="p-3 rounded-xl bg-white/[0.06] border border-white/10">
+              <ShieldCheck className="w-4 h-4 text-cds-yellow mb-1.5" />
+              <div className="text-xs font-semibold">RBAC + JWT</div>
+              <div className="text-[11px] text-blue-100/70 mt-0.5">Agente y Supervisor</div>
             </div>
-            <div className="flex items-start space-x-3 p-3.5 rounded-xl bg-white/5 border border-white/10">
-              <Layers className="w-5 h-5 text-cds-yellow flex-shrink-0 mt-0.5" />
-              <div>
-                <div className="text-sm font-semibold">Mediación SOA y Resiliencia</div>
-                <div className="text-xs text-slate-300 mt-0.5">Integración con Core SOAP legado, regla RN-02 (24 h) y Circuit Breaker.</div>
-              </div>
+            <div className="p-3 rounded-xl bg-white/[0.06] border border-white/10">
+              <Layers className="w-4 h-4 text-cds-yellow mb-1.5" />
+              <div className="text-xs font-semibold">SOA REST ↔ SOAP</div>
+              <div className="text-[11px] text-blue-100/70 mt-0.5">Pasajes y Cargo</div>
             </div>
-            <div className="flex items-start space-x-3 p-3.5 rounded-xl bg-white/5 border border-white/10">
-              <FileCheck2 className="w-5 h-5 text-cds-yellow flex-shrink-0 mt-0.5" />
-              <div>
-                <div className="text-sm font-semibold">Cumplimiento Normativo</div>
-                <div className="text-xs text-slate-300 mt-0.5">Plazo INDECOPI 15 días (RN-01), inmutabilidad (RN-05) y filtro PCI-DSS (RN-07).</div>
-              </div>
+            <div className="p-3 rounded-xl bg-white/[0.06] border border-white/10">
+              <FileCheck2 className="w-4 h-4 text-cds-yellow mb-1.5" />
+              <div className="text-xs font-semibold">INDECOPI & PCI</div>
+              <div className="text-[11px] text-blue-100/70 mt-0.5">RN-01, RN-05, RN-07</div>
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 text-xs text-slate-400 border-t border-white/10 pt-5">
+        <div className="relative z-10 text-xs text-blue-200/60 border-t border-white/10 pt-4">
           Transportes Cruz del Sur S.A.C. · Prototipo DIAE — Grupo N.º 2
         </div>
       </div>
@@ -112,15 +108,14 @@ export default function LoginView({ onLogin, authenticating }) {
       {/* Formulario de Inicio de Sesión */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md">
-          {/* Header móvil */}
-          <div className="flex lg:hidden items-center space-x-3 mb-8">
-            <div className="w-10 h-10 rounded-xl bg-cds-dark text-cds-yellow flex items-center justify-center font-display font-extrabold text-base">
-              CS
-            </div>
-            <div>
-              <div className="font-display text-base font-bold text-cds-dark">CRUZ DEL SUR</div>
-              <div className="text-xs text-slate-500">Plataforma CRM Omnicanal</div>
-            </div>
+          {/* Header móvil con logo oficial */}
+          <div className="flex lg:hidden items-center justify-between mb-6 px-4 py-3 rounded-xl crm-sidebar-pattern shadow-sm">
+            <img
+              src="/logo-cruzdelsur.png"
+              alt="Transportes Cruz del Sur"
+              className="h-8 w-auto object-contain"
+            />
+            <span className="text-[11px] font-semibold text-cds-yellow">CRM Omnicanal</span>
           </div>
 
           <div className="bg-white rounded-2xl border border-cds-border shadow-sm p-7 sm:p-8">
