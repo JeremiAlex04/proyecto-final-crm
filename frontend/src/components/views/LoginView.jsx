@@ -5,13 +5,13 @@ const DEMO_ACCOUNTS = [
   {
     username: 'agente',
     password: 'cruz2026',
-    nombre: 'Pedro Huamán Quispe',
+    nombre: 'Pedro Huamán',
     rol: 'Agente'
   },
   {
     username: 'supervisor',
     password: 'cruz2026',
-    nombre: 'Lic. Mariana Benavides',
+    nombre: 'Mariana Benavides',
     rol: 'Supervisor'
   }
 ];
@@ -43,62 +43,54 @@ export default function LoginView({ onLogin, authenticating }) {
   };
 
   return (
-    <div className="min-h-screen bg-cds-surface flex font-sans text-slate-800">
-      {/* Sección izquierda: imagen a pantalla completa con branding oficial */}
-      <div className="hidden lg:flex lg:w-[54%] bg-gradient-to-br from-white via-slate-50 to-blue-100/80 border-r border-cds-border flex-col justify-between relative overflow-hidden">
-        {/* Acentos sutiles de marca en el fondo */}
-        <div className="absolute -left-24 -top-24 w-96 h-96 rounded-full bg-cds-blue/10 blur-3xl pointer-events-none" />
-        <div className="absolute -right-24 -bottom-24 w-[28rem] h-[28rem] rounded-full bg-cds-yellow/20 blur-3xl pointer-events-none" />
+    <div className="min-h-screen w-full crm-sidebar-pattern text-white relative overflow-hidden flex flex-col justify-between font-sans">
+      {/* Iluminación ambiental sutil (sin recuadros ni divisiones) */}
+      <div className="pointer-events-none absolute -top-32 -left-32 w-[34rem] h-[34rem] rounded-full bg-cds-blue/30 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 right-1/4 w-[32rem] h-[32rem] rounded-full bg-cds-yellow/10 blur-3xl" />
 
-        {/* Barra superior con logo oficial */}
-        <div className="relative z-10 px-10 pt-8 flex items-center justify-between">
-          <div className="inline-flex items-center px-4 py-2.5 rounded-xl crm-sidebar-pattern shadow-md">
+      {/* Cabecera limpia con logo directo sobre el fondo */}
+      <header className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 pt-7 flex items-center justify-between">
+        <img
+          src="/logo-cruzdelsur.png"
+          alt="Transportes Cruz del Sur"
+          className="h-10 sm:h-11 w-auto object-contain"
+        />
+        <span className="hidden sm:inline-flex items-center space-x-2 text-xs font-medium text-blue-100/80">
+          <ShieldCheck className="w-4 h-4 text-cds-yellow" />
+          <span>Acceso corporativo · JWT + RBAC</span>
+        </span>
+      </header>
+
+      {/* Contenido principal unificado */}
+      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-6 sm:px-10 py-8 flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-14">
+        {/* Parte izquierda: identidad + bus libre sobre el fondo (sin recuadro) */}
+        <div className="hidden lg:flex flex-1 flex-col items-start justify-center min-w-0">
+          <div className="w-12 h-1 rounded-full bg-cds-yellow mb-5" />
+          <h1 className="font-display text-4xl xl:text-[42px] font-bold leading-[1.12] tracking-tight text-white max-w-lg">
+            Plataforma CRM Omnicanal
+          </h1>
+          <p className="text-blue-100/75 text-base mt-3 max-w-md leading-relaxed">
+            Atención unificada de Pasajes, Cargo y Reclamos INDECOPI con integración SOA y trazabilidad 360°.
+          </p>
+
+          {/* Imagen del bus libre, sin recuadro ni borde, con halo suave */}
+          <div className="relative w-full max-w-[560px] mt-8 flex items-center justify-center">
+            <div className="pointer-events-none absolute inset-x-4 top-6 bottom-2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.24)_0%,rgba(59,130,246,0.12)_45%,transparent_72%)] blur-xl" />
             <img
-              src="/logo-cruzdelsur.png"
-              alt="Transportes Cruz del Sur"
-              className="h-9 w-auto object-contain"
+              src="/bus-cruzdelsur.png"
+              alt="Bus Cruzero Suite - Transportes Cruz del Sur"
+              className="relative z-10 w-full h-auto object-contain drop-shadow-[0_26px_32px_rgba(0,0,0,0.55)] select-none"
             />
           </div>
-          <span className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-cds-dark/5 border border-cds-dark/10 text-xs font-semibold text-cds-dark">
-            <ShieldCheck className="w-3.5 h-3.5 text-cds-blue" />
-            <span>Zero-Trust · JWT + RBAC</span>
-          </span>
         </div>
 
-        {/* Imagen del bus ocupando toda la sección izquierda */}
-        <div className="relative z-10 flex-1 flex items-center justify-center px-6 xl:px-10 py-4">
-          <img
-            src="/bus-cruzdelsur.png"
-            alt="Bus Cruzero Suite - Transportes Cruz del Sur"
-            className="w-full h-full max-h-[540px] object-contain drop-shadow-[0_24px_32px_rgba(12,35,64,0.22)] select-none"
-          />
-        </div>
-
-        {/* Pie corporativo */}
-        <div className="relative z-10 px-10 py-5 bg-cds-dark text-white flex items-center justify-between text-xs">
-          <span className="font-semibold tracking-wide">Plataforma CRM Omnicanal · Pasajes y Cargo</span>
-          <span className="text-blue-200/75">Transportes Cruz del Sur S.A.C.</span>
-        </div>
-      </div>
-
-      {/* Sección derecha: Formulario de Inicio de Sesión */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
-        <div className="w-full max-w-md">
-          {/* Header móvil con logo oficial */}
-          <div className="flex lg:hidden items-center justify-between mb-6 px-4 py-3 rounded-xl crm-sidebar-pattern shadow-sm">
-            <img
-              src="/logo-cruzdelsur.png"
-              alt="Transportes Cruz del Sur"
-              className="h-8 w-auto object-contain"
-            />
-            <span className="text-[11px] font-semibold text-cds-yellow">CRM Omnicanal</span>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-cds-border shadow-sm p-7 sm:p-8">
+        {/* Parte derecha: Tarjeta de Inicio de Sesión */}
+        <div className="w-full max-w-[420px] flex-shrink-0">
+          <div className="bg-white text-slate-800 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.35)] p-7 sm:p-8">
             <div className="mb-6">
               <h2 className="font-display text-2xl font-bold text-cds-dark">Iniciar sesión</h2>
               <p className="text-sm text-slate-500 mt-1">
-                Ingresa tus credenciales corporativas para acceder a la consola CRM.
+                Ingresa tus credenciales para acceder a la consola operativa.
               </p>
             </div>
 
@@ -123,7 +115,7 @@ export default function LoginView({ onLogin, authenticating }) {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="agente o supervisor"
-                    className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg bg-cds-surface border border-cds-border focus:bg-white focus:border-cds-blue focus:ring-2 focus:ring-cds-blue/15 focus:outline-none transition"
+                    className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg bg-slate-50 border border-slate-200 focus:bg-white focus:border-cds-blue focus:ring-2 focus:ring-cds-blue/15 focus:outline-none transition"
                   />
                 </div>
               </div>
@@ -141,7 +133,7 @@ export default function LoginView({ onLogin, authenticating }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-10 py-2.5 text-sm rounded-lg bg-cds-surface border border-cds-border focus:bg-white focus:border-cds-blue focus:ring-2 focus:ring-cds-blue/15 focus:outline-none transition"
+                    className="w-full pl-10 pr-10 py-2.5 text-sm rounded-lg bg-slate-50 border border-slate-200 focus:bg-white focus:border-cds-blue focus:ring-2 focus:ring-cds-blue/15 focus:outline-none transition"
                   />
                   <button
                     type="button"
@@ -164,12 +156,12 @@ export default function LoginView({ onLogin, authenticating }) {
               </button>
             </form>
 
-            {/* Cuentas de demostración */}
-            <div className="mt-7 pt-6 border-t border-cds-border">
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
-                Usuarios de demostración (clic para autocompletar)
+            {/* Accesos demo compactos */}
+            <div className="mt-6 pt-5 border-t border-slate-100">
+              <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2.5">
+                Usuarios de demostración
               </div>
-              <div className="space-y-2.5">
+              <div className="grid grid-cols-2 gap-2.5">
                 {DEMO_ACCOUNTS.map((acc) => {
                   const selected = username === acc.username;
                   return (
@@ -177,24 +169,20 @@ export default function LoginView({ onLogin, authenticating }) {
                       key={acc.username}
                       type="button"
                       onClick={() => handleSelectDemo(acc)}
-                      className={`w-full text-left p-3 rounded-xl border transition ${
+                      className={`text-left p-2.5 rounded-xl border transition ${
                         selected
                           ? 'border-cds-blue bg-cds-blue/5'
-                          : 'border-cds-border hover:border-cds-blue/40 hover:bg-cds-surface'
+                          : 'border-slate-200 hover:border-cds-blue/40 hover:bg-slate-50'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-semibold text-cds-dark">{acc.nombre}</span>
-                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                          acc.rol === 'Supervisor'
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-blue-100 text-cds-blue'
-                        }`}>
-                          {acc.rol}
-                        </span>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-xs font-bold text-cds-dark truncate">{acc.rol}</span>
+                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                          acc.rol === 'Supervisor' ? 'bg-amber-500' : 'bg-cds-blue'
+                        }`} />
                       </div>
-                      <div className="text-xs text-slate-500 mt-1">
-                        Usuario: <code className="font-mono text-slate-700">{acc.username}</code> · Clave: <code className="font-mono text-slate-700">{acc.password}</code>
+                      <div className="text-[11px] text-slate-500 mt-1 font-mono truncate">
+                        {acc.username} / {acc.password}
                       </div>
                     </button>
                   );
@@ -203,7 +191,13 @@ export default function LoginView({ onLogin, authenticating }) {
             </div>
           </div>
         </div>
-      </div>
+      </main>
+
+      {/* Pie discreto sin barra ni borde */}
+      <footer className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 pb-6 flex items-center justify-between text-xs text-blue-200/55">
+        <span>Transportes Cruz del Sur S.A.C.</span>
+        <span>Arquitectura Empresarial · Grupo N.º 2</span>
+      </footer>
     </div>
   );
 }
